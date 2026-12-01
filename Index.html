@@ -1,0 +1,3041 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LCTP PRASADAPA - Platform Lomba Cerdas Tangkas Pramuka</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js untuk Game Pionering 3D Realistis -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Variasi Tipografi (Cinzel, Plus Jakarta Sans, JetBrains Mono) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #fdf2f2;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(220, 38, 38, 0.16) 0px, transparent 52%),
+                radial-gradient(at 100% 12%, rgba(153, 27, 27, 0.14) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(217, 119, 6, 0.12) 0px, transparent 55%);
+            background-attachment: fixed;
+            user-select: none;
+            overflow-x: hidden;
+        }
+        .font-display {
+            font-family: 'Cinzel', serif;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Tema Merah Marun & Emas Satria Dasa Pusaka */
+        .scout-gradient {
+            background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 50%, #991b1b 100%);
+        }
+        .scout-gold {
+            background: linear-gradient(135deg, #d97706 0%, #f59e0b 50%, #fbbf24 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .scout-gold::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 40%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.35);
+            transform: rotate(25deg);
+            transition: all 0.6s ease;
+        }
+        .scout-gold:hover::after {
+            left: 130%;
+        }
+        /* Efek Glassmorphism & Kedalaman */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(254, 202, 202, 0.8);
+            box-shadow: 0 20px 35px -10px rgba(127, 29, 29, 0.12), 0 4px 12px -2px rgba(0, 0, 0, 0.05);
+        }
+        .hover-lift {
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        .hover-lift:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 25px 40px -12px rgba(153, 27, 27, 0.22);
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(25px, -20px) scale(1.06); }
+        }
+        .ambient-blob {
+            animation: floatSlow 12s ease-in-out infinite;
+        }
+        .ambient-blob-delayed {
+            animation: floatSlow 15s ease-in-out infinite reverse;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(14px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .option-btn {
+            transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .option-btn:hover {
+            transform: translateX(4px);
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col relative">
+
+    <!-- Ornamen Cahaya Latar Belakang Kemerahan -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div class="ambient-blob absolute -top-24 -left-24 w-96 h-96 bg-red-500/20 rounded-full blur-3xl"></div>
+        <div class="ambient-blob-delayed absolute top-1/3 -right-24 w-80 h-80 bg-rose-700/15 rounded-full blur-3xl"></div>
+        <div class="ambient-blob absolute -bottom-24 left-1/3 w-96 h-96 bg-amber-500/15 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- Navbar / Top Bar -->
+    <header class="scout-gradient text-white shadow-xl border-b border-red-400/25 sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <!-- Logo SVG Satria Dasa Pusaka -->
+                <div class="w-12 h-12 bg-white rounded-2xl p-1 flex items-center justify-center shadow-lg shrink-0">
+                    <svg viewBox="0 0 200 215" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="100,8 192,72 158,204 42,204 8,72" fill="#ffffff" stroke="#111827" stroke-width="5"/>
+                        <polygon points="100,14 185,73 171,128 29,128 15,73" fill="#c83228"/>
+                        <polygon points="100,20 104,31 116,31 106,38 110,49 100,42 90,49 94,38 84,31 96,31" fill="#facc15" stroke="#111827" stroke-width="1.5"/>
+                        <g fill="#111827">
+                            <ellipse cx="78" cy="76" rx="12" ry="9" transform="rotate(-25 78 76)"/>
+                            <path d="M86,70 Q84,45 94,36 Q93,55 91,72 Z"/>
+                            <ellipse cx="122" cy="76" rx="12" ry="9" transform="rotate(25 122 76)"/>
+                            <path d="M114,70 Q116,45 106,36 Q107,55 109,72 Z"/>
+                        </g>
+                        <path d="M72,98 Q46,85 64,52" fill="none" stroke="#facc15" stroke-width="4" stroke-dasharray="4,3"/>
+                        <path d="M128,98 Q154,85 136,52" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="4,3"/>
+                        <path d="M84,116 L18,100 L30,115 L24,124 L42,132 L38,140 L76,136 Z" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+                        <path d="M116,116 L182,100 L170,115 L176,124 L158,132 L162,140 L124,136 Z" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+                        <g fill="#3b82f6" stroke="#111827" stroke-width="1.5">
+                            <rect x="93" y="74" width="14" height="10"/>
+                            <rect x="89" y="84" width="22" height="10"/>
+                            <rect x="85" y="94" width="30" height="10"/>
+                            <rect x="81" y="104" width="38" height="10"/>
+                            <rect x="77" y="114" width="46" height="10"/>
+                            <rect x="73" y="124" width="54" height="10"/>
+                            <rect x="69" y="134" width="62" height="12"/>
+                            <rect x="65" y="146" width="70" height="12"/>
+                        </g>
+                        <path d="M100,90 L103,148 L97,148 Z" fill="#111827"/>
+                        <path d="M88,104 L112,96 L108,105 L91,109 Z" fill="#111827"/>
+                        <circle cx="95" cy="92" r="4" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+                        <path d="M36,154 Q100,174 164,154 L158,174 Q100,192 42,174 Z" fill="#b91c1c" stroke="#111827" stroke-width="2"/>
+                        <text x="100" y="173" font-size="10.5" font-weight="900" fill="#ffffff" text-anchor="middle" font-family="sans-serif">SATRIA DASA PUSAKA</text>
+                        <text x="100" y="196" font-size="12" font-weight="900" fill="#111827" text-anchor="middle" font-family="sans-serif">GUDEP 01.031-01.032</text>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-wider leading-tight text-amber-50">LCTP PRASADAPA</h1>
+                    <p class="text-[11px] text-red-200 font-medium tracking-wide">Satria Dasa Pusaka • Gudep 01.031-01.032</p>
+                </div>
+            </div>
+            
+            <!-- Navigasi Kanan: Info User & Tombol Menu Garis Tiga -->
+            <div class="flex items-center space-x-2.5 sm:space-x-3">
+                <div id="userBadge" class="hidden items-center space-x-2.5 bg-red-950/60 px-3 py-1.5 rounded-2xl border border-red-400/25">
+                    <div class="text-right hidden md:block">
+                        <p id="navUserName" class="text-xs font-bold text-white leading-none"></p>
+                        <p id="navUserRegu" class="text-[11px] text-amber-300 mt-0.5"></p>
+                    </div>
+                    <button onclick="confirmLogout()" class="bg-red-600/90 hover:bg-red-500 text-white p-2 rounded-xl text-xs font-semibold transition" title="Keluar Akun">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+
+                <!-- Tombol Menu Garis Tiga (Hamburger Menu) -->
+                <button onclick="toggleDrawerMenu()" class="w-11 h-11 rounded-2xl bg-red-500/25 hover:bg-red-500/40 border border-red-300/30 text-amber-200 hover:text-white flex items-center justify-center transition active:scale-95" title="Menu Utama">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- DRAWER MENU GARIS TIGA (SLIDE OVER)        -->
+    <!-- ========================================== -->
+    <div id="drawerBackdrop" onclick="toggleDrawerMenu()" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 transition-opacity"></div>
+    <aside id="drawerSidebar" class="fixed top-0 right-0 h-full w-80 max-w-[85vw] bg-white/95 backdrop-blur-xl shadow-2xl border-l border-red-200/80 z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
+        <div class="scout-gradient p-5 text-white flex justify-between items-center">
+            <div>
+                <p class="text-[10px] uppercase tracking-widest text-amber-300 font-bold">Pusat Informasi & Hiburan</p>
+                <h3 class="font-display font-extrabold text-lg">MENU PRASADAPA</h3>
+            </div>
+            <button onclick="toggleDrawerMenu()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="p-4 space-y-2.5 flex-grow overflow-y-auto">
+            <!-- Item 0: LCTP PRASADAPA (Modul RPK) -->
+            <button onclick="openFeatureModal('rpkModal')" class="w-full text-left p-3.5 rounded-2xl bg-red-50/90 hover:bg-red-100 border border-red-200 transition flex items-center space-x-3.5 group">
+                <div class="w-10 h-10 rounded-xl scout-gradient text-amber-300 flex items-center justify-center text-base shadow-md group-hover:scale-110 transition">
+                    <i class="fa-solid fa-scroll"></i>
+                </div>
+                <div>
+                    <span class="bg-red-800 text-amber-200 text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Modul Resmi</span>
+                    <h4 class="font-extrabold text-sm text-red-950 mt-0.5">LCTP PRASADAPA</h4>
+                    <p class="text-[11px] text-red-700">Rencana Program Kegiatan</p>
+                </div>
+            </button>
+
+            <!-- Item 1: Kisi-Kisi -->
+            <button onclick="openFeatureModal('kisiModal')" class="w-full text-left p-3.5 rounded-2xl bg-amber-50/80 hover:bg-amber-100/80 border border-amber-200/70 transition flex items-center space-x-3.5 group">
+                <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center text-base shadow-md group-hover:scale-110 transition">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-sm text-slate-900">Kisi-Kisi Lomba</h4>
+                    <p class="text-[11px] text-slate-500">Materi ujian tiap babak LCTP</p>
+                </div>
+            </button>
+
+            <!-- Item 2: Alur Perjalanan -->
+            <button onclick="openFeatureModal('alurModal')" class="w-full text-left p-3.5 rounded-2xl bg-sky-50/80 hover:bg-sky-100/80 border border-sky-200/70 transition flex items-center space-x-3.5 group">
+                <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center text-base shadow-md group-hover:scale-110 transition">
+                    <i class="fa-solid fa-route"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-sm text-slate-900">Alur Perjalanan Lomba</h4>
+                    <p class="text-[11px] text-slate-500">Urutan kegiatan & tata tertib</p>
+                </div>
+            </button>
+
+            <!-- Item 3: Game Interaktif (3 Pilihan Game Full-Page) -->
+            <div class="pt-3 space-y-2.5">
+                <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-2">Zona Free Time (3 Game Full-Page)</p>
+                
+                <!-- Game 1: Arcade 2D -->
+                <button onclick="openFeatureModal('arcadeFullView')" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-br from-red-950 to-amber-950 text-white shadow-md hover:shadow-xl transition flex items-center space-x-3.5 group relative overflow-hidden">
+                    <div class="w-10 h-10 rounded-xl bg-amber-400 text-amber-950 flex items-center justify-center text-base shadow-md group-hover:rotate-12 transition shrink-0">
+                        <i class="fa-solid fa-gamepad"></i>
+                    </div>
+                    <div>
+                        <span class="bg-emerald-500 text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Arcade 2D</span>
+                        <h4 class="font-bold text-sm text-amber-200 mt-0.5">Tangkap Tunas Kelapa</h4>
+                        <p class="text-[11px] text-slate-300">Tangkap tunas & hindari bom</p>
+                    </div>
+                </button>
+
+                <!-- Game 2: Simulasi Pionering 3D Realistis -->
+                <button onclick="openFeatureModal('pioneringFullView')" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-br from-slate-900 via-red-950 to-slate-900 text-white shadow-lg hover:shadow-xl border border-amber-500/30 transition flex items-center space-x-3.5 group relative overflow-hidden">
+                    <div class="w-10 h-10 rounded-xl scout-gold text-amber-950 flex items-center justify-center text-base shadow-md group-hover:scale-110 transition shrink-0">
+                        <i class="fa-solid fa-cubes"></i>
+                    </div>
+                    <div>
+                        <span class="bg-amber-500 text-amber-950 text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">3D + Mode Bebas</span>
+                        <h4 class="font-bold text-sm text-amber-300 mt-0.5">Rakit Pionering 3D</h4>
+                        <p class="text-[11px] text-slate-300">Kaki tiga, jembatan & rakit bebas</p>
+                    </div>
+                </button>
+
+                <!-- Game 3: Semaphore & Peluit Morse 3D -->
+                <button onclick="openFeatureModal('signal3dFullView')" class="w-full text-left p-3.5 rounded-2xl bg-gradient-to-br from-red-900 via-slate-900 to-amber-950 text-white shadow-lg hover:shadow-xl border border-amber-400/30 transition flex items-center space-x-3.5 group relative overflow-hidden">
+                    <div class="w-10 h-10 rounded-xl bg-sky-400 text-sky-950 flex items-center justify-center text-base shadow-md group-hover:scale-110 transition shrink-0">
+                        <i class="fa-solid fa-flag"></i>
+                    </div>
+                    <div>
+                        <span class="bg-sky-400 text-sky-950 text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Isyarat 3D</span>
+                        <h4 class="font-bold text-sm text-amber-300 mt-0.5">Semaphore & Morse 3D</h4>
+                        <p class="text-[11px] text-slate-300">2 bendera 3D & peluit morse</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <div class="p-4 border-t border-slate-200/70 text-center text-[11px] text-slate-400">
+            Satria Dasa Pusaka • Gudep 01.031-01.032
+        </div>
+    </aside>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-8">
+
+        <!-- ========================================== -->
+        <!-- HALAMAN 1: LOGIN PESERTA LCTP PRASADAPA    -->
+        <!-- ========================================== -->
+        <section id="loginView" class="max-w-md mx-auto mt-2 sm:mt-4 fade-in">
+            <div class="glass-card rounded-3xl overflow-hidden">
+                <div class="scout-gradient p-7 text-center text-white relative overflow-hidden">
+                    <div class="absolute -right-8 -top-8 w-32 h-32 bg-red-400/15 rounded-full blur-xl"></div>
+                    <div class="absolute -left-8 -bottom-8 w-28 h-28 bg-amber-500/15 rounded-full blur-xl"></div>
+                    <!-- Logo Resmi Satria Dasa Pusaka -->
+                    <div class="w-24 h-24 bg-white rounded-3xl mx-auto p-1.5 flex items-center justify-center shadow-2xl mb-3 relative z-10 border-2 border-amber-400/60">
+                        <svg viewBox="0 0 200 215" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                            <polygon points="100,8 192,72 158,204 42,204 8,72" fill="#ffffff" stroke="#111827" stroke-width="5"/>
+                            <polygon points="100,14 185,73 171,128 29,128 15,73" fill="#c83228"/>
+                            <polygon points="100,20 104,31 116,31 106,38 110,49 100,42 90,49 94,38 84,31 96,31" fill="#facc15" stroke="#111827" stroke-width="1.5"/>
+                            <g fill="#111827">
+                                <ellipse cx="78" cy="76" rx="12" ry="9" transform="rotate(-25 78 76)"/>
+                                <path d="M86,70 Q84,45 94,36 Q93,55 91,72 Z"/>
+                                <ellipse cx="122" cy="76" rx="12" ry="9" transform="rotate(25 122 76)"/>
+                                <path d="M114,70 Q116,45 106,36 Q107,55 109,72 Z"/>
+                            </g>
+                            <path d="M72,98 Q46,85 64,52" fill="none" stroke="#facc15" stroke-width="4" stroke-dasharray="4,3"/>
+                            <path d="M128,98 Q154,85 136,52" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="4,3"/>
+                            <path d="M84,116 L18,100 L30,115 L24,124 L42,132 L38,140 L76,136 Z" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+                            <path d="M116,116 L182,100 L170,115 L176,124 L158,132 L162,140 L124,136 Z" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+                            <g fill="#3b82f6" stroke="#111827" stroke-width="1.5">
+                                <rect x="93" y="74" width="14" height="10"/>
+                                <rect x="89" y="84" width="22" height="10"/>
+                                <rect x="85" y="94" width="30" height="10"/>
+                                <rect x="81" y="104" width="38" height="10"/>
+                                <rect x="77" y="114" width="46" height="10"/>
+                                <rect x="73" y="124" width="54" height="10"/>
+                                <rect x="69" y="134" width="62" height="12"/>
+                                <rect x="65" y="146" width="70" height="12"/>
+                            </g>
+                            <path d="M100,90 L103,148 L97,148 Z" fill="#111827"/>
+                            <path d="M88,104 L112,96 L108,105 L91,109 Z" fill="#111827"/>
+                            <circle cx="95" cy="92" r="4" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+                            <path d="M36,154 Q100,174 164,154 L158,174 Q100,192 42,174 Z" fill="#b91c1c" stroke="#111827" stroke-width="2"/>
+                            <text x="100" y="173" font-size="10.5" font-weight="900" fill="#ffffff" text-anchor="middle" font-family="sans-serif">SATRIA DASA PUSAKA</text>
+                            <text x="100" y="196" font-size="12" font-weight="900" fill="#111827" text-anchor="middle" font-family="sans-serif">GUDEP 01.031-01.032</text>
+                        </svg>
+                    </div>
+                    <h2 class="font-display text-2xl font-extrabold tracking-wide relative z-10">LCTP PRASADAPA</h2>
+                    <p class="text-xs text-red-200 mt-1 relative z-10 font-medium">Satria Dasa Pusaka • Gudep 01.031-01.032</p>
+                </div>
+
+                <form id="loginForm" class="p-6 sm:p-8 space-y-5">
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">Nama Lengkap Peserta</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-red-700/70">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <input type="text" id="inputNama" required placeholder="Contoh: Ahmad Fauzan"
+                                class="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-slate-200/90 bg-white/80 focus:bg-white focus:border-red-600 focus:ring-4 focus:ring-red-600/15 outline-none transition text-sm font-semibold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2">Nama Regu & Kelas 7</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-red-700/70">
+                                <i class="fa-solid fa-flag"></i>
+                            </span>
+                            <input type="text" id="inputRegu" required placeholder="Contoh: Regu Elang - 7A"
+                                class="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-slate-200/90 bg-white/80 focus:bg-white focus:border-red-600 focus:ring-4 focus:ring-red-600/15 outline-none transition text-sm font-semibold">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full scout-gold text-amber-950 font-extrabold py-4 rounded-2xl shadow-lg shadow-amber-500/25 transition transform active:scale-95 flex items-center justify-center space-x-2 text-sm sm:text-base">
+                        <span>Masuk Arena Lomba</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- HALAMAN 2: DASHBOARD PESERTA & PAKET SOAL  -->
+        <!-- ========================================== -->
+        <section id="dashboardView" class="hidden space-y-6 fade-in">
+            <!-- Header Sapaan & Penjelasan -->
+            <div class="scout-gradient rounded-3xl p-6 sm:p-9 text-white shadow-2xl relative overflow-hidden border border-red-400/25">
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-block bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-bold px-3.5 py-1 rounded-full mb-3 tracking-wide">
+                        <i class="fa-solid fa-shield-halved mr-1.5"></i> Sistem Ujian Transparan & Anti-Curang
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+                        Halo, <span id="greetName" class="text-amber-300">Peserta</span>! 👋
+                    </h2>
+                    <p class="text-sm text-red-200 font-semibold mt-1 mb-4">
+                        Perwakilan <span id="greetRegu" class="underline decoration-amber-400 font-bold text-white">Regu</span> • Satria Dasa Pusaka
+                    </p>
+                    <p class="text-xs sm:text-sm text-red-50/95 leading-relaxed bg-black/25 backdrop-blur-sm p-4 rounded-2xl border border-white/10">
+                        <strong>LCTP PRASADAPA</strong> adalah Lomba Cerdas Tangkas Pramuka digital untuk adik-adik kelas 7. Penilaian dilakukan otomatis oleh sistem berdasarkan <strong>Skor Akhir / Waktu Pengerjaan</strong> (sisa waktu setelah apel) secara adil, transparan, dan tanpa kertas.
+                    </p>
+                </div>
+                <i class="fa-solid fa-compass absolute -right-8 -bottom-10 text-[180px] text-white/5 pointer-events-none"></i>
+            </div>
+
+            <!-- Peringatan Aturan Main -->
+            <div class="glass-card border-l-4 border-l-red-600 rounded-2xl p-4 sm:p-5 flex items-start space-x-3.5">
+                <div class="w-9 h-9 rounded-xl bg-red-100 text-red-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="text-xs sm:text-sm text-slate-700">
+                    <p class="font-extrabold text-red-950">Aturan Penting Pengerjaan:</p>
+                    <p class="mt-0.5 leading-relaxed">Selama mengerjakan soal, <strong>DILARANG keluar tab, membuka aplikasi lain, atau meminimalkan browser</strong>. Sistem akan otomatis mendeteksi kecurangan, mereset soal dari nomor 1, dan mewajibkan meminta <strong>PIN baru</strong> (maksimal 3 PIN, setiap ganti PIN mengurangi <strong>-10 poin</strong>).</p>
+                </div>
+            </div>
+
+            <!-- Grid Kartu Tahapan Soal -->
+            <div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <h3 class="text-lg font-extrabold text-slate-900 flex items-center">
+                        <i class="fa-solid fa-layer-group text-red-700 mr-2.5"></i> Tahapan Kompetisi (Plan A • 3 Babak)
+                    </h3>
+                    <span class="text-xs font-semibold text-red-900 bg-red-100/90 px-3 py-1 rounded-full border border-red-200">
+                        <i class="fa-solid fa-bars mr-1"></i> Cek menu garis tiga di atas untuk Modul RPK & Game 3D
+                    </span>
+                </div>
+                
+                <div id="stagesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Kartu Tahap akan di-render lewat JS -->
+                </div>
+            </div>
+
+            <!-- Riwayat Sertifikat yang Sudah Selesai -->
+            <div id="completedHistoryBox" class="hidden bg-emerald-50 border border-emerald-200 rounded-3xl p-6">
+                <h4 class="font-extrabold text-emerald-900 text-base mb-3 flex items-center">
+                    <i class="fa-solid fa-award text-emerald-600 mr-2 text-lg"></i> Tahap Selesai & Unduh Sertifikat (Free Time)
+                </h4>
+                <div id="historyList" class="space-y-2"></div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- HALAMAN 3: ARENA PENGERJAAN SOAL (1/HAL)   -->
+        <!-- ========================================== -->
+        <section id="quizView" class="hidden max-w-2xl mx-auto fade-in">
+            <!-- Header Ujian: Nama Tahap, Penalti, Stopwatch -->
+            <div class="glass-card rounded-3xl p-4 sm:p-5 mb-5 flex flex-wrap justify-between items-center gap-3">
+                <div>
+                    <span id="quizStageBadge" class="text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-red-100 text-red-900">
+                        REGIONAL ROUND
+                    </span>
+                    <p id="quizPenaltyInfo" class="text-xs text-rose-600 font-bold mt-1.5 hidden">
+                        <i class="fa-solid fa-circle-minus mr-1"></i> Penalti Pelanggaran: -0 Poin
+                    </p>
+                </div>
+
+                <div class="flex items-center space-x-3">
+                    <div class="bg-slate-900 text-amber-300 px-4 py-2 rounded-2xl font-mono-code font-bold text-sm sm:text-base flex items-center space-x-2 shadow-inner border border-slate-700">
+                        <i class="fa-regular fa-clock animate-pulse text-amber-400"></i>
+                        <span id="timerDisplay">00:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar Soal -->
+            <div class="mb-5">
+                <div class="flex justify-between text-xs font-extrabold text-slate-600 mb-2">
+                    <span id="questionCounter">Soal 1 dari 10</span>
+                    <span id="answeredCounter" class="text-red-700">0 Terjawab</span>
+                </div>
+                <div class="w-full bg-slate-200/80 rounded-full h-2.5 overflow-hidden p-0.5">
+                    <div id="progressBar" class="scout-gradient h-full rounded-full transition-all duration-500 ease-out" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <!-- Kartu Soal Tunggal (1 Soal 1 Halaman) -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8">
+                <div class="mb-6">
+                    <span class="inline-block text-xs font-bold text-red-800 bg-red-50 px-3 py-1 rounded-xl border border-red-200/80 mb-3">Pertanyaan</span>
+                    <h3 id="questionText" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed">
+                        Memuat soal...
+                    </h3>
+                </div>
+
+                <!-- Pilihan Jawaban A, B, C, D -->
+                <div id="optionsContainer" class="space-y-3.5">
+                    <!-- Opsi di-render via JS -->
+                </div>
+
+                <!-- Navigasi Sebelumnya / Selanjutnya / Submit -->
+                <div class="mt-8 pt-6 border-t border-slate-200/70 flex justify-between items-center gap-3">
+                    <button id="btnPrev" onclick="prevQuestion()" class="px-5 py-3.5 rounded-2xl border border-slate-200 bg-white/80 text-slate-700 font-bold text-sm hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition">
+                        <i class="fa-solid fa-chevron-left mr-1.5"></i> Sebelumnya
+                    </button>
+
+                    <button id="btnNext" onclick="nextQuestion()" class="px-6 py-3.5 rounded-2xl scout-gradient text-white font-bold text-sm hover:opacity-95 shadow-lg shadow-red-900/20 transition">
+                        Selanjutnya <i class="fa-solid fa-chevron-right ml-1.5"></i>
+                    </button>
+
+                    <button id="btnSubmit" onclick="openSubmitConfirmModal()" class="hidden px-7 py-3.5 rounded-2xl scout-gold text-amber-950 font-extrabold text-sm shadow-lg shadow-amber-500/30 transition transform active:scale-95">
+                        <i class="fa-solid fa-paper-plane mr-1.5"></i> Submit Jawaban
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- HALAMAN 4: HASIL PENILAIAN & SERTIFIKAT    -->
+        <!-- ========================================== -->
+        <section id="resultView" class="hidden max-w-xl mx-auto fade-in">
+            <div class="glass-card rounded-3xl overflow-hidden text-center">
+                <div class="scout-gradient p-8 text-white relative overflow-hidden">
+                    <div class="w-20 h-20 scout-gold rounded-full mx-auto flex items-center justify-center text-amber-950 text-4xl shadow-2xl mb-4 animate-bounce">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h2 class="font-display text-2xl font-extrabold tracking-wide">Ujian Selesai!</h2>
+                    <p id="resStageName" class="text-sm text-amber-300 font-semibold mt-1">Regional Round • LCTP PRASADAPA</p>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-6">
+                    <!-- Kotak Laporan Resmi untuk Pembina / Dewan -->
+                    <div class="bg-red-50/80 border-2 border-dashed border-red-300 rounded-2xl p-5">
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-red-800 mb-2">
+                            <i class="fa-solid fa-clipboard-check mr-1"></i> Serahkan Layar Ini ke Pembina / Dewan
+                        </p>
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-red-200/80">
+                            <p class="text-xs text-slate-500">Format Penilaian (Nilai / Waktu):</p>
+                            <p id="officialReportScore" class="font-mono-code text-3xl sm:text-4xl font-black text-red-900 tracking-tight my-1.5">
+                                80 / 02:15
+                            </p>
+                            <div class="text-xs text-slate-600 mt-2 pt-2 border-t border-slate-100 flex justify-around">
+                                <span>Peserta: <strong id="resNama">-</strong></span>
+                                <span>Regu: <strong id="resRegu">-</strong></span>
+                            </div>
+                        </div>
+                        <p id="resPenaltyNote" class="text-[11px] text-rose-600 font-semibold mt-2"></p>
+                    </div>
+
+                    <!-- Tombol Aksi: Download Sertifikat & Kembali ke Menu -->
+                    <div class="space-y-3">
+                        <button onclick="downloadCertificate()" class="w-full scout-gold text-amber-950 font-extrabold py-4 rounded-2xl shadow-lg shadow-amber-500/25 transition transform active:scale-95 flex items-center justify-center space-x-2 text-sm sm:text-base">
+                            <i class="fa-solid fa-download text-lg"></i>
+                            <span>Download Sertifikat Keikutsertaan</span>
+                        </button>
+
+                        <button onclick="backToDashboard()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3.5 rounded-2xl transition text-sm">
+                            Selesai & Kembali ke Beranda (Free Time)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- HALAMAN 5: FULL-PAGE GAME 1 (ARCADE 2D)    -->
+        <!-- ========================================== -->
+        <section id="arcadeFullView" class="hidden max-w-2xl mx-auto fade-in">
+            <div class="bg-slate-900 text-white rounded-3xl overflow-hidden shadow-2xl border border-amber-400/30">
+                <div class="scout-gradient p-4 sm:p-5 flex justify-between items-center border-b border-red-400/20">
+                    <div class="flex items-center space-x-3">
+                        <span class="text-2xl">⚜️</span>
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">Zona Free Time • Arcade 2D</span>
+                            <h3 class="font-display font-extrabold text-base sm:text-lg text-white">TANGKAP TUNAS KELAPA</h3>
+                        </div>
+                    </div>
+                    <button onclick="closeFullPageGame('arcadeFullView')" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-extrabold flex items-center space-x-1.5 transition">
+                        <i class="fa-solid fa-arrow-left"></i><span>Kembali</span>
+                    </button>
+                </div>
+
+                <div class="p-4 sm:p-6 space-y-4">
+                    <div class="flex justify-between items-center bg-slate-800/90 px-4 py-3 rounded-2xl border border-slate-700 text-xs sm:text-sm font-mono-code">
+                        <span>SKOR: <strong id="arcadeScore" class="text-amber-400 text-base">0</strong></span>
+                        <span>NYAWA: <strong id="arcadeLives" class="text-rose-400 text-base">❤️❤️❤️</strong></span>
+                    </div>
+
+                    <div class="relative rounded-2xl overflow-hidden border-2 border-red-500/40 bg-gradient-to-b from-red-950 via-slate-900 to-slate-950">
+                        <canvas id="arcadeCanvas" class="w-full h-80 sm:h-96 block touch-none cursor-ew-resize"></canvas>
+                        <div id="gameOverlay" class="absolute inset-0 bg-slate-950/80 backdrop-blur-xs flex flex-col items-center justify-center p-5 text-center">
+                            <div class="text-5xl mb-3">🥥🧭</div>
+                            <h4 id="gameOverlayTitle" class="font-display font-extrabold text-xl sm:text-2xl text-amber-300">SIAP BERMAIN?</h4>
+                            <p id="gameOverlayDesc" class="text-xs sm:text-sm text-slate-300 mt-1.5 mb-5 max-w-xs leading-relaxed">
+                                Tangkap <strong>Tunas Kelapa (+10)</strong> & <strong>Kompas Emas (+25)</strong>. Hindari <strong>Batu (💣)</strong>!
+                            </p>
+                            <button onclick="startArcadeGame()" class="scout-gold text-amber-950 font-extrabold px-7 py-3 rounded-2xl shadow-lg text-sm active:scale-95 transition">
+                                <i class="fa-solid fa-play mr-1.5"></i> Mulai Main
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 pt-1">
+                        <button onpointerdown="moveBasketDir(-1)" onpointerup="moveBasketDir(0)" onpointerleave="moveBasketDir(0)" class="py-3.5 rounded-2xl bg-slate-800 active:bg-amber-500 active:text-amber-950 border border-slate-700 font-extrabold text-sm transition select-none">
+                            <i class="fa-solid fa-arrow-left mr-1"></i> Geser Kiri
+                        </button>
+                        <button onpointerdown="moveBasketDir(1)" onpointerup="moveBasketDir(0)" onpointerleave="moveBasketDir(0)" class="py-3.5 rounded-2xl bg-slate-800 active:bg-amber-500 active:text-amber-950 border border-slate-700 font-extrabold text-sm transition select-none">
+                            Geser Kanan <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- HALAMAN 6: FULL-PAGE GAME 2 (PIONERING 3D) -->
+        <!-- ========================================== -->
+        <section id="pioneringFullView" class="hidden max-w-4xl mx-auto fade-in">
+            <div class="bg-slate-900 text-white rounded-3xl overflow-hidden shadow-2xl border border-red-500/40 flex flex-col">
+                <div class="scout-gradient p-4 sm:p-5 flex justify-between items-center border-b border-red-400/20">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl scout-gold text-amber-950 flex items-center justify-center text-lg shadow-md">
+                            <i class="fa-solid fa-cubes"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">Simulasi 3D Realistis</span>
+                            <h3 class="font-display font-extrabold text-base sm:text-lg text-white">RAKIT PIONERING 3D</h3>
+                        </div>
+                    </div>
+                    <button onclick="closeFullPageGame('pioneringFullView')" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-extrabold flex items-center space-x-1.5 transition">
+                        <i class="fa-solid fa-arrow-left"></i><span>Kembali</span>
+                    </button>
+                </div>
+
+                <!-- Pilihan Mode Pionering -->
+                <div class="bg-slate-800/95 px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 text-xs">
+                    <div class="flex flex-wrap gap-2">
+                        <button id="btnModelMenara" onclick="selectPioneringBlueprint('menara')" class="px-3.5 py-2 rounded-xl font-extrabold bg-amber-500 text-amber-950 transition">
+                            🗼 Menara Kaki Tiga
+                        </button>
+                        <button id="btnModelJembatan" onclick="selectPioneringBlueprint('jembatan')" class="px-3.5 py-2 rounded-xl font-extrabold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">
+                            🌉 Jembatan Darurat
+                        </button>
+                        <button id="btnModelBebas" onclick="selectPioneringBlueprint('bebas')" class="px-3.5 py-2 rounded-xl font-extrabold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">
+                            🛠️ Mode Rakit Bebas
+                        </button>
+                    </div>
+                    <div id="pioneringStepBox" class="font-mono-code text-amber-300 font-bold">
+                        Progres: <span id="pioneringStepLabel">0 / 6</span>
+                    </div>
+                </div>
+
+                <!-- Viewport Canvas 3D -->
+                <div class="relative w-full h-80 sm:h-[420px] bg-gradient-to-b from-sky-900 via-slate-800 to-emerald-950">
+                    <canvas id="pioneringCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing touch-none"></canvas>
+                    
+                    <div class="absolute top-3 left-3 bg-slate-950/75 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-white/10 text-[11px] text-slate-200">
+                        <i class="fa-solid fa-hand-pointer text-amber-400 mr-1"></i> Geser layar untuk putar kamera 360°
+                    </div>
+
+                    <div id="pioneringBadgeKnot" class="absolute bottom-3 left-3 right-3 bg-slate-950/85 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-amber-500/30 text-xs flex items-center justify-between">
+                        <span id="pioneringInstructionText" class="text-amber-200 font-semibold">Klik "Pasang Tongkat & Ikatan" untuk mulai merakit!</span>
+                    </div>
+                </div>
+
+                <!-- Kontrol Mode Blueprint (Menara & Jembatan) -->
+                <div id="blueprintControls" class="p-4 bg-slate-900 flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="resetPionering3D()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Ulangi Rakit
+                    </button>
+                    <button id="btnBuildNextPart" onclick="buildNextPioneringStep()" class="flex-grow sm:flex-grow-0 scout-gold text-amber-950 font-extrabold px-6 py-3 rounded-xl shadow-lg text-xs sm:text-sm active:scale-95 transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-hammer"></i>
+                        <span>Pasang Tongkat & Ikatan (+1)</span>
+                    </button>
+                </div>
+
+                <!-- Kontrol Mode Rakit Bebas (Ngoprek Tongkat Sendiri) -->
+                <div id="sandboxControls" class="hidden p-4 sm:p-5 bg-slate-900 border-t border-slate-800 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="addCustomPole('tegak')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+                                + Tongkat Tegak
+                            </button>
+                            <button onclick="addCustomPole('palang')" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs transition">
+                                + Tongkat Palang
+                            </button>
+                            <button onclick="addCustomPole('miring')" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition">
+                                + Tongkat Miring
+                            </button>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="deleteSelectedCustomPole()" class="px-3 py-2 rounded-xl bg-rose-600/80 hover:bg-rose-600 text-white font-bold text-xs transition">
+                                <i class="fa-solid fa-trash mr-1"></i> Hapus
+                            </button>
+                            <button onclick="clearAllCustomPoles()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+                                Reset Semua
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Slider Posisi & Kemiringan Tongkat Aktif -->
+                    <div id="poleTransformPanel" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700 text-xs">
+                        <div>
+                            <label class="flex justify-between text-slate-300 font-bold mb-1"><span>Geser Kiri/Kanan (X)</span><span id="valPosX" class="font-mono-code text-amber-300">0.0</span></label>
+                            <input type="range" id="sliderPosX" min="-3.5" max="3.5" step="0.1" value="0" oninput="updateSelectedPoleTransform()" class="w-full accent-amber-400">
+                        </div>
+                        <div>
+                            <label class="flex justify-between text-slate-300 font-bold mb-1"><span>Tinggi / Naik-Turun (Y)</span><span id="valPosY" class="font-mono-code text-amber-300">1.5</span></label>
+                            <input type="range" id="sliderPosY" min="0.2" max="5.5" step="0.1" value="1.5" oninput="updateSelectedPoleTransform()" class="w-full accent-amber-400">
+                        </div>
+                        <div>
+                            <label class="flex justify-between text-slate-300 font-bold mb-1"><span>Maju / Mundur (Z)</span><span id="valPosZ" class="font-mono-code text-amber-300">0.0</span></label>
+                            <input type="range" id="sliderPosZ" min="-3.5" max="3.5" step="0.1" value="0" oninput="updateSelectedPoleTransform()" class="w-full accent-amber-400">
+                        </div>
+                        <div>
+                            <label class="flex justify-between text-slate-300 font-bold mb-1"><span>Sudut Kemiringan</span><span id="valRotZ" class="font-mono-code text-amber-300">0°</span></label>
+                            <input type="range" id="sliderRotZ" min="-90" max="90" step="5" value="0" oninput="updateSelectedPoleTransform()" class="w-full accent-amber-400">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- HALAMAN 7: FULL-PAGE GAME 3 (SEMAPHORE & MORSE 3D) -->
+        <!-- ========================================== -->
+        <section id="signal3dFullView" class="hidden max-w-4xl mx-auto fade-in">
+            <div class="bg-slate-900 text-white rounded-3xl overflow-hidden shadow-2xl border border-sky-400/30 flex flex-col">
+                <div class="scout-gradient p-4 sm:p-5 flex justify-between items-center border-b border-red-400/20">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-sky-400 text-sky-950 flex items-center justify-center text-lg shadow-md">
+                            <i class="fa-solid fa-flag"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">Simulasi Isyarat Pramuka 3D</span>
+                            <h3 class="font-display font-extrabold text-base sm:text-lg text-white">SEMAPHORE & PELUIT MORSE 3D</h3>
+                        </div>
+                    </div>
+                    <button onclick="closeFullPageGame('signal3dFullView')" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-extrabold flex items-center space-x-1.5 transition">
+                        <i class="fa-solid fa-arrow-left"></i><span>Kembali</span>
+                    </button>
+                </div>
+
+                <!-- Tab Switcher: Semaphore 3D vs Peluit Morse 3D -->
+                <div class="bg-slate-800/95 px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 text-xs">
+                    <div class="flex gap-2">
+                        <button id="btnTabSemaphore" onclick="switchSignalMode('semaphore')" class="px-4 py-2 rounded-xl font-extrabold bg-amber-500 text-amber-950 transition">
+                            🚩 Semaphore 3D (2 Bendera)
+                        </button>
+                        <button id="btnTabMorse" onclick="switchSignalMode('morse')" class="px-4 py-2 rounded-xl font-extrabold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">
+                            📯 Peluit Morse 3D
+                        </button>
+                    </div>
+                    <div class="font-mono-code text-sky-300 font-bold">
+                        Skor Tebak Isyarat: <span id="signalQuizScore" class="text-amber-300">0</span>
+                    </div>
+                </div>
+
+                <!-- Viewport Canvas 3D Isyarat -->
+                <div class="relative w-full h-72 sm:h-96 bg-gradient-to-b from-slate-800 via-red-950/70 to-slate-950">
+                    <canvas id="signal3dCanvas" class="w-full h-full block"></canvas>
+                    
+                    <div class="absolute top-3 left-3 bg-slate-950/75 backdrop-blur-xs px-3.5 py-2 rounded-xl border border-white/10 text-xs">
+                        <span id="signalStatusTitle" class="text-amber-300 font-extrabold">Huruf Aktif: A</span>
+                        <p id="signalStatusSub" class="text-[11px] text-slate-300 mt-0.5">Klik huruf A-Z di bawah atau mulai tantangan tebak isyarat!</p>
+                    </div>
+
+                    <!-- Banner Tantangan Tebak Isyarat -->
+                    <div id="signalQuizBanner" class="hidden absolute top-3 right-3 bg-amber-500 text-amber-950 px-3.5 py-2 rounded-xl shadow-lg text-xs font-extrabold">
+                        Tebak Isyarat Ini!
+                    </div>
+                </div>
+
+                <!-- Panel Kontrol Semaphore 3D -->
+                <div id="semaphoreControls" class="p-4 sm:p-5 bg-slate-900 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <p class="text-xs font-bold text-slate-300">Pilih Huruf untuk Melihat Gerakan 2 Bendera 3D:</p>
+                        <button onclick="startSignalQuiz('semaphore')" class="scout-gold text-amber-950 font-extrabold px-4 py-2 rounded-xl text-xs shadow-md active:scale-95 transition">
+                            <i class="fa-solid fa-bolt mr-1"></i> Tantangan Tebak Semaphore
+                        </button>
+                    </div>
+                    <div id="semaphoreLetterGrid" class="grid grid-cols-7 sm:grid-cols-13 gap-1.5">
+                        <!-- Tombol A-Z di-render lewat JS -->
+                    </div>
+                </div>
+
+                <!-- Panel Kontrol Peluit Morse 3D -->
+                <div id="morseControls" class="hidden p-4 sm:p-5 bg-slate-900 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800 p-3 rounded-2xl border border-slate-700">
+                        <div>
+                            <span class="text-[11px] text-slate-400">Sandi Morse Terketik:</span>
+                            <p id="morseTypedDisplay" class="font-mono-code text-lg font-extrabold text-amber-300 tracking-widest mt-0.5">_ (Siap Tiup)</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="clearMorseTyped()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold">Hapus</button>
+                            <button onclick="startSignalQuiz('morse')" class="scout-gold text-amber-950 font-extrabold px-4 py-2 rounded-xl text-xs shadow-md">
+                                <i class="fa-solid fa-volume-high mr-1"></i> Tebak Bunyi Peluit
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="blowMorseWhistle('.')" class="py-4 rounded-2xl bg-sky-500 hover:bg-sky-400 text-sky-950 font-extrabold text-sm sm:text-base shadow-lg active:scale-95 transition flex flex-col items-center">
+                            <span>TIUP PENDEK ( • )</span>
+                            <span class="text-[11px] font-semibold opacity-80">Titik (Dit)</span>
+                        </button>
+                        <button onclick="blowMorseWhistle('-')" class="py-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-amber-950 font-extrabold text-sm sm:text-base shadow-lg active:scale-95 transition flex flex-col items-center">
+                            <span>TIUP PANJANG ( — )</span>
+                            <span class="text-[11px] font-semibold opacity-80">Garis (Dah)</span>
+                        </button>
+                    </div>
+
+                    <!-- Jawaban Kuis Morse (A-Z) -->
+                    <div id="morseQuizAnswerBox" class="hidden pt-2 border-t border-slate-800">
+                        <p class="text-xs text-amber-300 font-bold mb-2">Dengarkan bunyi peluit 3D di atas, lalu klik huruf jawabannya:</p>
+                        <div id="morseLetterGrid" class="grid grid-cols-7 sm:grid-cols-13 gap-1.5"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: INPUT PIN PEMBUKA PAKET SOAL      -->
+    <!-- ========================================== -->
+    <div id="pinModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 fade-in">
+            <div class="flex justify-between items-center mb-4">
+                <span class="bg-red-100 text-red-800 text-xs font-extrabold px-3 py-1 rounded-full">
+                    <i class="fa-solid fa-lock mr-1"></i> Paket Terkunci
+                </span>
+                <button onclick="closePinModal()" class="text-slate-400 hover:text-slate-700 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <h3 id="pinModalTitle" class="text-xl font-extrabold text-slate-900">Buka Regional Round</h3>
+            <p id="pinModalDesc" class="text-xs text-slate-500 mt-1 mb-4">
+                Masukkan kode PIN dari Kakak Pembina / Dewan untuk mulai mengerjakan soal.
+            </p>
+
+            <div id="pinAttemptBadge" class="mb-4 bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-900 font-medium">
+                Sisa kesempatan PIN tahap ini: <strong id="remainingPinCount">3</strong> PIN
+            </div>
+
+            <form id="pinForm" class="space-y-4">
+                <input type="text" id="inputPinCode" maxlength="6" required placeholder="Masukkan PIN (cth: PR7X9A)"
+                    class="w-full text-center text-2xl font-mono-code font-extrabold tracking-widest py-3 rounded-2xl border-2 border-slate-200 focus:border-red-700 outline-none uppercase">
+                <p id="pinErrorMsg" class="text-xs text-rose-600 font-bold text-center hidden"></p>
+                <button type="submit" class="w-full scout-gradient text-white font-bold py-3.5 rounded-2xl hover:opacity-95 transition">
+                    Buka & Mulai Ujian Sekarang
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: PERINGATAN KECURANGAN (PIN BARU)  -->
+    <!-- ========================================== -->
+    <div id="cheatModal" class="hidden fixed inset-0 bg-rose-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border-2 border-rose-500 text-center fade-in">
+            <div class="w-16 h-16 bg-rose-100 text-rose-600 rounded-full mx-auto flex items-center justify-center text-3xl mb-4 animate-pulse">
+                <i class="fa-solid fa-user-secret"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-rose-700">KECURANGAN TERDETEKSI!</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                Sistem mendeteksi kamu <strong>keluar dari tab atau membuka aplikasi lain</strong> saat ujian berlangsung. Ujian otomatis diulang dari awal!
+            </p>
+
+            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 my-4 text-xs text-rose-900 font-semibold">
+                <p>• Poin dikurangi <strong>-10 Poin</strong> karena meminta PIN baru.</p>
+                <p class="mt-1">• Sisa kuota PIN tahap ini: <strong id="cheatRemainingPins">2</strong> PIN lagi.</p>
+            </div>
+
+            <div id="cheatPinInputBox">
+                <input type="text" id="inputNewCheatPin" maxlength="6" placeholder="Masukkan PIN Cadangan Baru"
+                    class="w-full text-center text-xl font-mono-code font-extrabold tracking-widest py-3 rounded-2xl border-2 border-rose-300 focus:border-rose-600 outline-none mb-3">
+                <p id="cheatPinError" class="text-xs text-rose-600 font-bold mb-2 hidden"></p>
+                <button onclick="verifyNewPinAfterCheat()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold py-3.5 rounded-2xl shadow-lg transition">
+                    Ulangi Ujian dengan PIN Baru
+                </button>
+            </div>
+
+            <div id="cheatDisqualifiedBox" class="hidden">
+                <p class="text-sm font-extrabold text-rose-700 mb-3">Semua 3 PIN pada tahap ini sudah habis terpakai!</p>
+                <button onclick="abortQuizToDashboard()" class="w-full bg-slate-800 text-white font-bold py-3 rounded-2xl">
+                    Kembali ke Beranda
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: KONFIRMASI SUBMIT JAWABAN         -->
+    <!-- ========================================== -->
+    <div id="submitConfirmModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl fade-in">
+            <div class="w-14 h-14 bg-red-100 text-red-700 rounded-full mx-auto flex items-center justify-center text-2xl mb-3">
+                <i class="fa-solid fa-circle-question"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Kumpulkan Jawaban?</h3>
+            <p id="submitSummaryText" class="text-xs text-slate-600 mt-1 mb-5">
+                Pastikan semua soal sudah terisi. Waktu akan berhenti saat kamu menekan tombol Submit.
+            </p>
+            <div class="flex space-x-3">
+                <button onclick="closeSubmitConfirmModal()" class="flex-1 py-3 rounded-2xl border border-slate-200 font-bold text-xs text-slate-600 hover:bg-slate-50">
+                    Cek Lagi
+                </button>
+                <button onclick="finishQuiz()" class="flex-1 py-3 rounded-2xl scout-gold text-amber-950 font-extrabold text-xs shadow-md">
+                    Ya, Submit!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 4: KISI-KISI LCTP PRASADAPA          -->
+    <!-- ========================================== -->
+    <div id="kisiModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 fade-in flex flex-col max-h-[85vh]">
+            <div class="scout-gradient p-5 text-white flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-400 text-amber-950 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-extrabold text-base sm:text-lg">KISI-KISI LCTP PRASADAPA</h3>
+                        <p class="text-[11px] text-red-200">Panduan belajar adik-adik Penggalang Kelas 7</p>
+                    </div>
+                </div>
+                <button onclick="closeFeatureModal('kisiModal')" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-sm">
+                <div class="p-4 rounded-2xl bg-red-50/80 border border-red-200">
+                    <span class="bg-red-800 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">BABAK 1</span>
+                    <h4 class="font-extrabold text-red-950 mt-1.5">Regional Round (Penyisihan)</h4>
+                    <ul class="mt-2 space-y-1 text-slate-700 list-disc list-inside">
+                        <li>Sejarah Kepramukaan Dunia (Baden-Powell) & Indonesia</li>
+                        <li>Kode Kehormatan Penggalang (Tri Satya & Dasa Darma)</li>
+                        <li>Lambang Gerakan Pramuka, Seragam, & Tanda Pengenal</li>
+                        <li>Pengetahuan Umum Kebangsaan & Lagu Wajib Nasional</li>
+                    </ul>
+                </div>
+                <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200">
+                    <span class="bg-amber-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">BABAK 2</span>
+                    <h4 class="font-extrabold text-amber-950 mt-1.5">Semifinal Round</h4>
+                    <ul class="mt-2 space-y-1 text-slate-700 list-disc list-inside">
+                        <li>Sandi Pramuka (Morse, Semaphore, Sandi Kotak & Angka)</li>
+                        <li>Tali-Temali (Simpul Mati, Pangkal, Jangkar, Tiang) & Pionering</li>
+                        <li>Kompas (16 Arah Mata Angin & Azimuth) serta Peta Pita</li>
+                    </ul>
+                </div>
+                <div class="p-4 rounded-2xl bg-rose-50/80 border border-rose-200">
+                    <span class="bg-rose-700 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">BABAK 3</span>
+                    <h4 class="font-extrabold text-rose-950 mt-1.5">Final Round (Perebutan Juara)</h4>
+                    <ul class="mt-2 space-y-1 text-slate-700 list-disc list-inside">
+                        <li>Pertolongan Pertama Gawat Darurat (PPGD) & P3K</li>
+                        <li>Struktur Organisasi Gugus Depan, Kwartir, & Mabi</li>
+                        <li>Studi Kasus Kepemimpinan Regu & Ketangkasan Cepat Tepat</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 5: ALUR PERJALANAN LOMBA             -->
+    <!-- ========================================== -->
+    <div id="alurModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 fade-in flex flex-col max-h-[85vh]">
+            <div class="scout-gradient p-5 text-white flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-sky-400 text-sky-950 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-route"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-extrabold text-base sm:text-lg">ALUR PERJALANAN LOMBA</h3>
+                        <p class="text-[11px] text-red-200">Tata tertib & urutan pelaksanaan kegiatan</p>
+                    </div>
+                </div>
+                <button onclick="closeFeatureModal('alurModal')" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-4 text-xs sm:text-sm">
+                <div class="flex items-start space-x-3.5">
+                    <div class="w-8 h-8 rounded-full scout-gradient text-amber-300 font-mono-code font-extrabold flex items-center justify-center shrink-0">1</div>
+                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 flex-grow">
+                        <h4 class="font-extrabold text-slate-900">Apel Pembukaan & Login Peserta</h4>
+                        <p class="text-slate-600 mt-1">Setelah apel selesai, peserta login ke web LCTP PRASADAPA memakai Nama Lengkap & Regu masing-masing.</p>
+                    </div>
+                </div>
+                <div class="flex items-start space-x-3.5">
+                    <div class="w-8 h-8 rounded-full scout-gradient text-amber-300 font-mono-code font-extrabold flex items-center justify-center shrink-0">2</div>
+                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 flex-grow">
+                        <h4 class="font-extrabold text-slate-900">Input PIN & Kerjakan Soal (Anti-Curang)</h4>
+                        <p class="text-slate-600 mt-1">Pratama/Dewan membagikan PIN babak. Stopwatch otomatis berjalan. Dilarang pindah tab/aplikasi agar tidak terkena penalti PIN baru (-10 poin).</p>
+                    </div>
+                </div>
+                <div class="flex items-start space-x-3.5">
+                    <div class="w-8 h-8 rounded-full scout-gradient text-amber-300 font-mono-code font-extrabold flex items-center justify-center shrink-0">3</div>
+                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 flex-grow">
+                        <h4 class="font-extrabold text-slate-900">Pencatatan Nilai / Waktu oleh Pembina</h4>
+                        <p class="text-slate-600 mt-1">Setelah klik <strong>Submit</strong>, tunjukkan layar hasil <strong>Skor / Waktu</strong> kepada Kakak Pembina atau Dewan untuk dicatat di lembar rekap kelas.</p>
+                    </div>
+                </div>
+                <div class="flex items-start space-x-3.5">
+                    <div class="w-8 h-8 rounded-full scout-gold text-amber-950 font-mono-code font-extrabold flex items-center justify-center shrink-0">4</div>
+                    <div class="bg-amber-50/70 p-3.5 rounded-2xl border border-amber-200 flex-grow">
+                        <h4 class="font-extrabold text-amber-950">Download Sertifikat & Free Time</h4>
+                        <p class="text-amber-900/80 mt-1">Unduh sertifikat keikutsertaan langsung di HP, lalu nikmati waktu <strong>Free Time</strong> sambil bermain game di menu ini!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 6: GAME ARCADE (TANGKAP TUNAS)       -->
+    <!-- ========================================== -->
+    <div id="gameModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 text-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-amber-400/30 fade-in">
+            <div class="scout-gradient p-4 flex justify-between items-center border-b border-red-400/20">
+                <div class="flex items-center space-x-2.5">
+                    <span class="text-xl">⚜️</span>
+                    <div>
+                        <h3 class="font-display font-extrabold text-sm sm:text-base text-amber-300">TANGKAP TUNAS KELAPA</h3>
+                        <p class="text-[10px] text-red-200">Geser keranjang di layar untuk menangkap!</p>
+                    </div>
+                </div>
+                <button onclick="closeGameModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="p-4 space-y-3">
+                <div class="flex justify-between items-center bg-slate-800/90 px-4 py-2 rounded-2xl border border-slate-700 text-xs font-mono-code">
+                    <span>SKOR: <strong id="arcadeScore" class="text-amber-400 text-sm">0</strong></span>
+                    <span>NYAWA: <strong id="arcadeLives" class="text-rose-400">❤️❤️❤️</strong></span>
+                </div>
+
+                <!-- Canvas Game Arcade Interaktif -->
+                <div class="relative rounded-2xl overflow-hidden border-2 border-red-500/40 bg-gradient-to-b from-red-950 via-slate-900 to-slate-950">
+                    <canvas id="arcadeCanvas" class="w-full h-72 block touch-none cursor-ew-resize"></canvas>
+                    
+                    <!-- Overlay Start / Game Over -->
+                    <div id="gameOverlay" class="absolute inset-0 bg-slate-950/75 backdrop-blur-xs flex flex-col items-center justify-center p-5 text-center">
+                        <div class="text-4xl mb-2">🥥🧭</div>
+                        <h4 id="gameOverlayTitle" class="font-display font-extrabold text-xl text-amber-300">SIAP BERMAIN?</h4>
+                        <p id="gameOverlayDesc" class="text-xs text-slate-300 mt-1 mb-4 max-w-xs leading-relaxed">
+                            Tangkap <strong>Tunas Kelapa (+10)</strong> & <strong>Kompas Emas (+25)</strong>. Hindari <strong>Batu (💣)</strong>!
+                        </p>
+                        <button onclick="startArcadeGame()" class="scout-gold text-amber-950 font-extrabold px-6 py-2.5 rounded-xl shadow-lg text-sm active:scale-95 transition">
+                            <i class="fa-solid fa-play mr-1.5"></i> Mulai Main
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kontrol Tombol Sentuh Tambahan untuk Mobile -->
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <button onpointerdown="moveBasketDir(-1)" onpointerup="moveBasketDir(0)" onpointerleave="moveBasketDir(0)" class="py-3 rounded-2xl bg-slate-800 active:bg-amber-500 active:text-amber-950 border border-slate-700 font-extrabold text-sm transition select-none">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Geser Kiri
+                    </button>
+                    <button onpointerdown="moveBasketDir(1)" onpointerup="moveBasketDir(0)" onpointerleave="moveBasketDir(0)" class="py-3 rounded-2xl bg-slate-800 active:bg-amber-500 active:text-amber-950 border border-slate-700 font-extrabold text-sm transition select-none">
+                        Geser Kanan <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 8: GAME PIONERING 3D REALISTIS       -->
+    <!-- ========================================== -->
+    <div id="pionering3dModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-slate-900 text-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-red-500/40 fade-in flex flex-col">
+            <!-- Header Modal -->
+            <div class="scout-gradient p-4 flex justify-between items-center border-b border-red-400/20">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl scout-gold text-amber-950 flex items-center justify-center text-lg shadow-md">
+                        <i class="fa-solid fa-cubes"></i>
+                    </div>
+                    <div>
+                        <span class="text-[9px] font-extrabold uppercase tracking-widest text-amber-300">Simulasi 3D Interaktif</span>
+                        <h3 class="font-display font-extrabold text-sm sm:text-base text-white">RAKIT PIONERING 3D</h3>
+                    </div>
+                </div>
+                <button onclick="closePionering3DModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Pilihan Bangunan Pionering -->
+            <div class="bg-slate-800/90 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 text-xs">
+                <div class="flex space-x-2">
+                    <button id="btnModelMenara" onclick="selectPioneringBlueprint('menara')" class="px-3 py-1.5 rounded-xl font-extrabold bg-amber-500 text-amber-950 transition">
+                        🗼 Menara Kaki Tiga
+                    </button>
+                    <button id="btnModelJembatan" onclick="selectPioneringBlueprint('jembatan')" class="px-3 py-1.5 rounded-xl font-extrabold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">
+                        🌉 Jembatan Darurat
+                    </button>
+                </div>
+                <div class="font-mono-code text-amber-300 font-bold">
+                    Progres: <span id="pioneringStepLabel">0 / 6</span>
+                </div>
+            </div>
+
+            <!-- Viewport Canvas 3D Three.js -->
+            <div class="relative w-full h-72 sm:h-80 bg-gradient-to-b from-sky-900 via-slate-800 to-emerald-950">
+                <canvas id="pioneringCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing touch-none"></canvas>
+                
+                <!-- Petunjuk Kamera & Ikatan Aktif -->
+                <div class="absolute top-3 left-3 bg-slate-950/70 backdrop-blur-xs px-3 py-1.5 rounded-xl border border-white/10 text-[11px] text-slate-200">
+                    <i class="fa-solid fa-hand-pointer text-amber-400 mr-1"></i> Geser layar untuk putar kamera 360°
+                </div>
+                <div id="pioneringBadgeKnot" class="absolute bottom-3 left-3 right-3 bg-slate-950/80 backdrop-blur-sm px-3.5 py-2 rounded-xl border border-amber-500/30 text-xs flex items-center justify-between">
+                    <span id="pioneringInstructionText" class="text-amber-200 font-semibold">Klik "Pasang Tongkat & Ikatan" untuk mulai merakit!</span>
+                </div>
+            </div>
+
+            <!-- Kontrol Rakit Bawah -->
+            <div class="p-4 bg-slate-900 flex flex-wrap items-center justify-between gap-3">
+                <button onclick="resetPionering3D()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Ulangi Rakit
+                </button>
+                <button id="btnBuildNextPart" onclick="buildNextPioneringStep()" class="flex-grow sm:flex-grow-0 scout-gold text-amber-950 font-extrabold px-6 py-3 rounded-xl shadow-lg text-xs sm:text-sm active:scale-95 transition flex items-center justify-center space-x-2">
+                    <p class="text-slate-600 mt-1">Unduh sertifikat keikutsertaan langsung di HP, lalu nikmati waktu <strong>Free Time</strong> sambil bermain game di menu ini!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 7: MODUL RENCANA PROGRAM KEGIATAN    -->
+    <!-- ========================================== -->
+    <div id="rpkModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-red-200 fade-in flex flex-col max-h-[88vh]">
+            <!-- Header Modul -->
+            <div class="scout-gradient p-5 text-white flex justify-between items-center shrink-0">
+                <div class="flex items-center space-x-3">
+                    <div class="w-11 h-11 rounded-2xl scout-gold text-amber-950 flex items-center justify-center text-xl shadow-md">
+                        <i class="fa-solid fa-scroll"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">Rencana Program Kegiatan</span>
+                        <h3 class="font-display font-extrabold text-base sm:text-lg leading-tight">LCTP PRASADAPA</h3>
+                    </div>
+                </div>
+                <button onclick="closeFeatureModal('rpkModal')" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- Konten Lengkap RPK -->
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                
+                <!-- 1. Apa Itu LCTP PRASADAPA -->
+                <div class="p-4 rounded-2xl bg-red-50/80 border border-red-200/80">
+                    <h4 class="font-display font-extrabold text-red-950 text-sm sm:text-base mb-1.5 flex items-center">
+                        <i class="fa-solid fa-campground text-red-700 mr-2"></i> Apa Itu LCTP PRASADAPA?
+                    </h4>
+                    <p>
+                        <strong>LCTP PRASADAPA</strong> adalah kegiatan kompetisi kepramukaan yang menggabungkan materi <strong>SKU</strong> dan pemahaman materi kepramukaan untuk meningkatkan minat serta mengamalkan nilai-nilai <strong>Dasa Darma</strong>. Diikuti oleh seluruh <strong>Penggalang Kelas VII</strong> melalui 3 babak: <em>Regional Round, Semifinal Round,</em> dan <em>Final Round</em>.
+                    </p>
+                </div>
+
+                <!-- 2. Tujuan & Sistem Peserta -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200">
+                        <h4 class="font-extrabold text-amber-950 mb-2 flex items-center">
+                            <i class="fa-solid fa-bullseye text-amber-600 mr-2"></i> Tujuan Kegiatan
+                        </h4>
+                        <ol class="list-decimal list-inside space-y-1 text-slate-700 text-xs">
+                            <li>Meningkatkan pengetahuan SKU.</li>
+                            <li>Meningkatkan semangat belajar & kompetisi.</li>
+                            <li>Melatih kejujuran dan kedisiplinan.</li>
+                            <li>Memberikan apresiasi peserta berprestasi.</li>
+                        </ol>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-sky-50/80 border border-sky-200">
+                        <h4 class="font-extrabold text-sky-950 mb-2 flex items-center">
+                            <i class="fa-solid fa-users text-sky-600 mr-2"></i> Sistem Peserta
+                        </h4>
+                        <ol class="list-decimal list-inside space-y-1 text-slate-700 text-xs">
+                            <li>Peserta merupakan Penggalang kelas VII.</li>
+                            <li>Mendaftar dengan Nama, Regu, dan Kelas.</li>
+                            <li>Mendapatkan kode login/PIN unik.</li>
+                            <li>Peringkat digabung untuk seluruh kelas VII.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- 3. Sistem Tiga Babak -->
+                <div>
+                    <h4 class="font-display font-extrabold text-slate-900 text-sm sm:text-base mb-2.5 flex items-center">
+                        <i class="fa-solid fa-layer-group text-red-700 mr-2"></i> Sistem Tiga Babak & Kuota Lolos
+                    </h4>
+                    <div class="space-y-2.5">
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start space-x-3">
+                            <span class="px-2.5 py-1 rounded-xl bg-red-800 text-white font-mono-code font-extrabold text-xs shrink-0">1</span>
+                            <div>
+                                <h5 class="font-extrabold text-slate-900">REGIONAL ROUND (Semua Kelas VII)</h5>
+                                <p class="text-xs text-slate-600 mt-0.5">Wajib diikuti seluruh penggalang kelas VII. Dipilih <strong>50 peserta terbaik</strong> ke Semifinal. Peserta yang belum lolos mendapat materi SKU di kelas.</p>
+                            </div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start space-x-3">
+                            <span class="px-2.5 py-1 rounded-xl bg-amber-600 text-white font-mono-code font-extrabold text-xs shrink-0">2</span>
+                            <div>
+                                <h5 class="font-extrabold text-slate-900">SEMIFINAL ROUND (Top 50)</h5>
+                                <p class="text-xs text-slate-600 mt-0.5">Diikuti 50 peserta terbaik di Aula. Dipilih <strong>20 peserta terbaik</strong> menuju Final Round.</p>
+                            </div>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start space-x-3">
+                            <span class="px-2.5 py-1 rounded-xl bg-rose-700 text-white font-mono-code font-extrabold text-xs shrink-0">3</span>
+                            <div>
+                                <h5 class="font-extrabold text-slate-900">FINAL ROUND (Top 20 &rarr; 6 Besar Juara)</h5>
+                                <p class="text-xs text-slate-600 mt-0.5">Menentukan <strong>6 Besar</strong> (Juara 1, 2, 3 dan Harapan 1, 2, 3) yang berhak atas sertifikat digital & sertifikat fisik saat apel minggu berikutnya.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Sistem Penilaian & Ujian Digital -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div class="p-4 rounded-2xl bg-red-50/70 border border-red-200">
+                        <h4 class="font-extrabold text-red-950 mb-2 flex items-center">
+                            <i class="fa-solid fa-star text-red-600 mr-2"></i> Aturan Penilaian
+                        </h4>
+                        <ul class="space-y-1 text-xs text-slate-700 list-disc list-inside">
+                            <li>Jawaban benar: <strong>+3 poin</strong> (salah/kosong: 0).</li>
+                            <li>Jika nilai sama, <strong>waktu tercepat</strong> menjadi penentu peringkat.</li>
+                            <li>Tidak ada ujian ulang (1 kesempatan per babak).</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200">
+                        <h4 class="font-extrabold text-indigo-950 mb-2 flex items-center">
+                            <i class="fa-solid fa-laptop-code text-indigo-600 mr-2"></i> Pelaksanaan Ujian
+                        </h4>
+                        <ul class="space-y-1 text-xs text-slate-700 list-disc list-inside">
+                            <li>Durasi 30 menit (30 soal Regional/Semifinal, 40 soal Final).</li>
+                            <li>Soal & pilihan diacak; bisa kembali ke soal sebelumnya.</li>
+                            <li>Pengawasan pelanggaran otomatis oleh browser.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 5. Timeline 5 Minggu -->
+                <div class="p-4 rounded-2xl bg-slate-900 text-white">
+                    <h4 class="font-display font-extrabold text-amber-300 text-sm mb-3 flex items-center">
+                        <i class="fa-solid fa-calendar-days mr-2"></i> Timeline Pelaksanaan (5 Minggu Efektif)
+                    </h4>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex gap-2.5"><span class="text-amber-400 font-mono-code font-bold shrink-0">Minggu 1:</span><span>Sosialisasi kegiatan & sesi uji coba kelayakan sistem website.</span></div>
+                        <div class="flex gap-2.5"><span class="text-amber-400 font-mono-code font-bold shrink-0">Minggu 2:</span><span>Pelaksanaan <strong>Regional Round</strong> di kelas masing-masing (diambil 50 besar).</span></div>
+                        <div class="flex gap-2.5"><span class="text-amber-400 font-mono-code font-bold shrink-0">Minggu 3:</span><span>Pelaksanaan <strong>Semifinal Round</strong> di Aula (diambil 20 besar).</span></div>
+                        <div class="flex gap-2.5"><span class="text-amber-400 font-mono-code font-bold shrink-0">Minggu 4:</span><span>Puncak <strong>Final Round</strong> di kelas IX B & IX C (penentuan 6 besar juara).</span></div>
+                        <div class="flex gap-2.5"><span class="text-amber-400 font-mono-code font-bold shrink-0">Minggu 5:</span><span>Pengumuman pemenang, penyerahan sertifikat saat apel, & permainan persaudaraan.</span></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Canvas Tersembunyi untuk Generate Sertifikat -->
+    <canvas id="certCanvas" width="1400" height="990" class="hidden"></canvas>
+
+    <!-- Toast Notification -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center space-x-2.5">
+        <i class="fa-solid fa-circle-info text-amber-400"></i>
+        <span id="toastText">Notifikasi</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT LOGIC LENGKAP                   -->
+    <!-- ========================================== -->
+    <script>
+        // 1. KONFIGURASI PLAN A (3 TAHAP) & BANK SOAL
+        const STAGES_CONFIG = {
+            regional: {
+                id: 'regional',
+                name: 'Regional Round',
+                subtitle: 'Babak Penyisihan Kelas 7',
+                icon: 'fa-compass',
+                color: 'red',
+                pins: ['PR7X9A', 'RD4K2M', 'SG8N5V'],
+                questions: [
+                    {
+                        q: "Siapakah Bapak Pandu Sedunia yang mendirikan gerakan kepanduan?",
+                        options: ["Lord Robert Baden-Powell", "Sri Sultan Hamengkubuwono IX", "Ir. Soekarno", "Ki Hajar Dewantara"],
+                        answer: 0
+                    },
+                    {
+                        q: "Lambang Gerakan Pramuka Indonesia berbentuk siluet...",
+                        options: ["Pohon Beringin", "Tunas Kelapa", "Bintang Emas", "Burung Garuda"],
+                        answer: 1
+                    },
+                    {
+                        q: "Tingkatan dalam Pramuka Penggalang secara berurutan dari yang terendah adalah...",
+                        options: ["Mula, Bantu, Tata", "Ramu, Rakit, Terap", "Bantara, Laksana", "Siaga, Penggalang, Penegak"],
+                        answer: 1
+                    },
+                    {
+                        q: "Bunyi Dasa Darma Pramuka yang ke-2 adalah...",
+                        options: ["Takwa kepada Tuhan Yang Maha Esa", "Cinta alam dan kasih sayang sesama manusia", "Patriot yang sopan dan kesatria", "Rela menolong dan tabah"],
+                        answer: 1
+                    },
+                    {
+                        q: "Hari Pramuka Indonesia diperingati setiap tanggal...",
+                        options: ["17 Agustus", "28 Oktober", "14 Agustus", "20 Mei"],
+                        answer: 2
+                    },
+                    {
+                        q: "Simpul yang digunakan untuk mengakhiri suatu ikatan atau memulai ikatan pada tongkat disebut simpul...",
+                        options: ["Simpul Mati", "Simpul Pangkal", "Simpul Hidup", "Simpul Nelayan"],
+                        answer: 1
+                    },
+                    {
+                        q: "Kode kehormatan berupa janji bagi Pramuka Penggalang disebut...",
+                        options: ["Dwi Satya", "Tri Satya", "Dasa Darma", "Pancasila"],
+                        answer: 1
+                    },
+                    {
+                        q: "Arah mata angin 90 derajat pada kompas menunjukkan arah...",
+                        options: ["Utara", "Timur", "Selatan", "Barat"],
+                        answer: 1
+                    },
+                    {
+                        q: "Bapak Pramuka Indonesia adalah...",
+                        options: ["Mohammad Hatta", "Sri Sultan Hamengkubuwono IX", "Jenderal Soedirman", "H. Agus Salim"],
+                        answer: 1
+                    },
+                    {
+                        q: "Berapa jumlah poin Dasa Darma Pramuka?",
+                        options: ["5", "8", "10", "12"],
+                        answer: 2
+                    }
+                ]
+            },
+            semifinal: {
+                id: 'semifinal',
+                name: 'Semifinal Round',
+                subtitle: 'Babak 50 Besar Penggalang',
+                icon: 'fa-fire-flame-curved',
+                color: 'amber',
+                pins: ['SF6W3Z', 'LP9H4Q', 'TM2B8Y'],
+                questions: [
+                    {
+                        q: "Sandi Morse menggunakan kombinasi dua tanda utama, yaitu...",
+                        options: ["Garis dan Lingkaran", "Titik dan Strip (Garis)", "Angka dan Huruf", "Bendera Merah dan Putih"],
+                        answer: 1
+                    },
+                    {
+                        q: "Ikatan yang digunakan untuk menyambung dua tongkat yang membentuk sudut siku-siku (90 derajat) adalah...",
+                        options: ["Ikatan Silang", "Ikatan Palang", "Ikatan Canggah", "Ikatan Kaki Tiga"],
+                        answer: 1
+                    },
+                    {
+                        q: "Usia peserta didik golongan Pramuka Penggalang adalah...",
+                        options: ["7 - 10 tahun", "11 - 15 tahun", "16 - 20 tahun", "21 - 25 tahun"],
+                        answer: 1
+                    },
+                    {
+                        q: "Warna dasar tanda pelantikan dan setangan leher Pramuka Indonesia adalah...",
+                        options: ["Hijau dan Kuning", "Merah dan Putih", "Cokelat Tua dan Muda", "Biru dan Putih"],
+                        answer: 1
+                    },
+                    {
+                        q: "Alat navigasi darat yang jarumnya selalu menunjuk ke arah utara magnet bumi adalah...",
+                        options: ["Barometer", "Kompas", "Termometer", "Altimeter"],
+                        answer: 1
+                    }
+                ]
+            },
+            final: {
+                id: 'final',
+                name: 'Final Round',
+                subtitle: 'Babak Penentuan Juara 1, 2, 3 & Harapan',
+                icon: 'fa-crown',
+                color: 'rose',
+                pins: ['FN9C7R', 'JU5P8D', 'KP3V6X'],
+                questions: [
+                    {
+                        q: "Siapakah Bapak Pandu Sedunia yang mendirikan gerakan kepanduan?",
+                        options: ["Lord Robert Baden-Powell", "Sri Sultan Hamengkubuwono IX", "Ir. Soekarno", "Ki Hajar Dewantara"],
+                        answer: 0
+                    },
+                    {
+                        q: "Lambang Gerakan Pramuka Indonesia berbentuk siluet...",
+                        options: ["Pohon Beringin", "Tunas Kelapa", "Bintang Emas", "Burung Garuda"],
+                        answer: 1
+                    },
+                    {
+                        q: "Tingkatan dalam Pramuka Penggalang secara berurutan dari yang terendah adalah...",
+                        options: ["Mula, Bantu, Tata", "Ramu, Rakit, Terap", "Bantara, Laksana", "Siaga, Penggalang, Penegak"],
+                        answer: 1
+                    },
+                    {
+                        q: "Bunyi Dasa Darma Pramuka yang ke-2 adalah...",
+                        options: ["Takwa kepada Tuhan Yang Maha Esa", "Cinta alam dan kasih sayang sesama manusia", "Patriot yang sopan dan kesatria", "Rela menolong dan tabah"],
+                        answer: 1
+                    },
+                    {
+                        q: "Hari Pramuka Indonesia diperingati setiap tanggal...",
+                        options: ["17 Agustus", "28 Oktober", "14 Agustus", "20 Mei"],
+                        answer: 2
+                    },
+                    {
+                        q: "Simpul yang digunakan untuk mengakhiri suatu ikatan atau memulai ikatan pada tongkat disebut simpul...",
+                        options: ["Simpul Mati", "Simpul Pangkal", "Simpul Hidup", "Simpul Nelayan"],
+                        answer: 1
+                    },
+                    {
+                        q: "Kode kehormatan berupa janji bagi Pramuka Penggalang disebut...",
+                        options: ["Dwi Satya", "Tri Satya", "Dasa Darma", "Pancasila"],
+                        answer: 1
+                    },
+                    {
+                        q: "Arah mata angin 90 derajat pada kompas menunjukkan arah...",
+                        options: ["Utara", "Timur", "Selatan", "Barat"],
+                        answer: 1
+                    },
+                    {
+                        q: "Bapak Pramuka Indonesia adalah...",
+                        options: ["Mohammad Hatta", "Sri Sultan Hamengkubuwono IX", "Jenderal Soedirman", "H. Agus Salim"],
+                        answer: 1
+                    },
+                    {
+                        q: "Berapa jumlah poin Dasa Darma Pramuka?",
+                        options: ["5", "8", "10", "12"],
+                        answer: 2
+                    }
+                ]
+            },
+            semifinal: {
+                id: 'semifinal',
+                name: 'Semifinal Round',
+                subtitle: 'Babak 50 Besar Penggalang',
+                icon: 'fa-fire-flame-curved',
+                color: 'amber',
+                pins: ['2221', '2222', '2223'],
+                questions: [
+                    {
+                        q: "Sandi Morse menggunakan kombinasi dua tanda utama, yaitu...",
+                        options: ["Garis dan Lingkaran", "Titik dan Strip (Garis)", "Angka dan Huruf", "Bendera Merah dan Putih"],
+                        answer: 1
+                    },
+                    {
+                        q: "Ikatan yang digunakan untuk menyambung dua tongkat yang membentuk sudut siku-siku (90 derajat) adalah...",
+                        options: ["Ikatan Silang", "Ikatan Palang", "Ikatan Canggah", "Ikatan Kaki Tiga"],
+                        answer: 1
+                    },
+                    {
+                        q: "Usia peserta didik golongan Pramuka Penggalang adalah...",
+                        options: ["7 - 10 tahun", "11 - 15 tahun", "16 - 20 tahun", "21 - 25 tahun"],
+                        answer: 1
+                    },
+                    {
+                        q: "Warna dasar tanda pelantikan dan setangan leher Pramuka Indonesia adalah...",
+                        options: ["Hijau dan Kuning", "Merah dan Putih", "Cokelat Tua dan Muda", "Biru dan Putih"],
+                        answer: 1
+                    },
+                    {
+                        q: "Alat navigasi darat yang jarumnya selalu menunjuk ke arah utara magnet bumi adalah...",
+                        options: ["Barometer", "Kompas", "Termometer", "Altimeter"],
+                        answer: 1
+                    }
+                ]
+            },
+            final: {
+                id: 'final',
+                name: 'Final Round',
+                subtitle: 'Babak Penentuan Juara 1, 2, 3 & Harapan',
+                icon: 'fa-crown',
+                color: 'rose',
+                pins: ['3331', '3332', '3333'],
+                questions: [
+                    {
+                        q: "Dasa Darma ke-10 berbunyi...",
+                        options: ["Suci dalam pikiran, perkataan dan perbuatan", "Bertanggung jawab dan dapat dipercaya", "Hemat, cermat dan bersahaja", "Disiplin, berani dan setia"],
+                        answer: 0
+                    },
+                    {
+                        q: "Pencipta lagu himne 'Satya Darma Pramuka' adalah...",
+                        options: ["W.R. Supratman", "H. Mutahar", "Ismail Marzuki", "C. Simanjuntak"],
+                        answer: 1
+                    },
+                    {
+                        q: "Ukuran bendera Semaphore standar adalah...",
+                        options: ["30 cm x 30 cm", "45 cm x 45 cm", "60 cm x 60 cm", "100 cm x 100 cm"],
+                        answer: 1
+                    },
+                    {
+                        q: "Simpul yang berfungsi untuk menyelamatkan korban dari ketinggian atau menambatkan hewan agar tidak tercekik adalah...",
+                        options: ["Simpul Tiang", "Simpul Kembar", "Simpul Erat", "Simpul Anyam"],
+                        answer: 0
+                    },
+                    {
+                        q: "Motto Gerakan Pramuka adalah...",
+                        options: ["Sekali Pramuka Tetap Pramuka", "Satyaku Kudarmakan Darmaku Kubaktikan", "Ikhlas Bakti Bina Bangsa", "Siap Sedia Membela Negara"],
+                        answer: 1
+                    }
+                ]
+            }
+        };
+
+        // 2. STATE APLIKASI
+        let state = {
+            user: null,
+            activeStageId: null,
+            selectedStageForPin: null,
+            pinUsage: {
+                regional: [],
+                semifinal: [],
+                final: []
+            },
+            completedStages: {},
+            quiz: {
+                isRunning: false,
+                currentIndex: 0,
+                answers: [],
+                secondsElapsed: 0,
+                timerInterval: null,
+                penaltyPoints: 0,
+                cheatModalOpen: false
+            }
+        };
+
+        // 3. LOGIKA LOGIN & NAVIGASI
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nama = document.getElementById('inputNama').value.trim();
+            const regu = document.getElementById('inputRegu').value.trim();
+            if (!nama || !regu) return;
+
+            state.user = { nama, regu };
+            document.getElementById('navUserName').textContent = nama;
+            document.getElementById('navUserRegu').textContent = regu;
+            document.getElementById('greetName').textContent = nama;
+            document.getElementById('greetRegu').textContent = regu;
+
+            document.getElementById('userBadge').classList.remove('hidden');
+            document.getElementById('userBadge').classList.add('flex');
+
+            showView('dashboardView');
+            renderStages();
+            showToast(`Selamat datang di LCTP PRASADAPA, ${nama}!`);
+        });
+
+        function confirmLogout() {
+            if (state.quiz.isRunning) {
+                showToast("Selesaikan ujian terlebih dahulu sebelum keluar!");
+                return;
+            }
+            state.user = null;
+            document.getElementById('userBadge').classList.add('hidden');
+            document.getElementById('userBadge').classList.remove('flex');
+            showView('loginView');
+        }
+
+        function showView(viewId) {
+            ['loginView', 'dashboardView', 'quizView', 'resultView', 'arcadeFullView', 'pioneringFullView', 'signal3dFullView'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(viewId);
+            if (target) target.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 4. RENDER PAKET SOAL (PLAN A: REGIONAL, SEMIFINAL, FINAL)
+        function renderStages() {
+            const grid = document.getElementById('stagesGrid');
+            grid.innerHTML = '';
+
+            const stageKeys = ['regional', 'semifinal', 'final'];
+
+            stageKeys.forEach((key, idx) => {
+                const stage = STAGES_CONFIG[key];
+                const isCompleted = !!state.completedStages[key];
+                const usedPinsCount = state.pinUsage[key].length;
+                const remainingPins = 3 - usedPinsCount;
+
+                let statusBadge = `<span class="bg-red-100 text-red-900 text-xs font-extrabold px-3 py-1 rounded-full"><i class="fa-solid fa-lock mr-1"></i> Terkunci (PIN)</span>`;
+                let actionBtn = `
+                    <button onclick="openPinModal('${key}')" class="w-full scout-gradient text-white font-bold py-3.5 rounded-2xl hover:opacity-95 transition flex items-center justify-center space-x-2 text-sm shadow-lg shadow-red-900/20">
+                        <i class="fa-solid fa-key text-amber-300"></i>
+                        <span>Masukkan PIN Soal</span>
+                    </button>
+                `;
+
+                if (isCompleted) {
+                    const res = state.completedStages[key];
+                    statusBadge = `<span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full"><i class="fa-solid fa-circle-check mr-1"></i> Selesai (${res.score}/${res.timeFormatted})</span>`;
+                    actionBtn = `
+                        <button onclick="viewCompletedResult('${key}')" class="w-full scout-gold text-amber-950 font-extrabold py-3.5 rounded-2xl transition flex items-center justify-center space-x-2 text-sm shadow-md">
+                            <i class="fa-solid fa-award"></i>
+                            <span>Lihat Nilai & Sertifikat</span>
+                        </button>
+                    `;
+                } else if (remainingPins <= 0) {
+                    statusBadge = `<span class="bg-rose-100 text-rose-800 text-xs font-extrabold px-3 py-1 rounded-full"><i class="fa-solid fa-ban mr-1"></i> PIN Habis</span>`;
+                    actionBtn = `<button disabled class="w-full bg-slate-200 text-slate-500 font-bold py-3.5 rounded-2xl text-sm cursor-not-allowed">Akses Ditutup</button>`;
+                }
+
+                const card = document.createElement('div');
+                card.className = "glass-card hover-lift rounded-3xl p-6 flex flex-col justify-between";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 rounded-2xl scout-gradient text-amber-300 flex items-center justify-center text-xl shadow-md">
+                                <i class="fa-solid ${stage.icon}"></i>
+                            </div>
+                            ${statusBadge}
+                        </div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-700">Tahap ${idx + 1}</span>
+                        <h4 class="text-xl font-extrabold text-slate-900 mt-0.5">${stage.name}</h4>
+                        <p class="text-xs text-slate-500 mt-1">${stage.subtitle}</p>
+                        
+                        <div class="mt-4 pt-4 border-t border-slate-200/70 space-y-1.5 text-xs text-slate-600">
+                            <p><i class="fa-solid fa-list-ol w-4 text-red-700"></i> Jumlah: <strong>${stage.questions.length} Soal</strong> (1 Soal/Halaman)</p>
+                            <p><i class="fa-solid fa-shield-halved w-4 text-amber-600"></i> Kuota PIN: <strong>${remainingPins} dari 3 PIN</strong></p>
+                        </div>
+                    </div>
+                    <div class="mt-6">
+                        ${actionBtn}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            const completedKeys = Object.keys(state.completedStages);
+            const historyBox = document.getElementById('completedHistoryBox');
+            const historyList = document.getElementById('historyList');
+            if (completedKeys.length > 0) {
+                historyBox.classList.remove('hidden');
+                historyList.innerHTML = completedKeys.map(k => {
+                    const item = state.completedStages[k];
+                    return `
+                        <div class="bg-white p-3.5 rounded-2xl border border-emerald-200 flex flex-wrap justify-between items-center gap-2 text-xs sm:text-sm">
+                            <div>
+                                <strong class="text-slate-900">${item.stageName}</strong>
+                                <span class="text-slate-500 ml-2">Nilai/Waktu: <strong class="text-red-800">${item.score} / ${item.timeFormatted}</strong></span>
+                            </div>
+                            <button onclick="downloadCertificateForStage('${k}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs transition">
+                                <i class="fa-solid fa-download mr-1"></i> Unduh Sertifikat
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                historyBox.classList.add('hidden');
+            }
+        }
+
+        // 5. LOGIKA VERIFIKASI PIN & MULAI UJIAN
+        function openPinModal(stageId) {
+            state.selectedStageForPin = stageId;
+            const stage = STAGES_CONFIG[stageId];
+            const remaining = 3 - state.pinUsage[stageId].length;
+
+            document.getElementById('pinModalTitle').textContent = `Buka ${stage.name}`;
+            document.getElementById('remainingPinCount').textContent = remaining;
+            document.getElementById('inputPinCode').value = '';
+            document.getElementById('pinErrorMsg').classList.add('hidden');
+            document.getElementById('pinModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('inputPinCode').focus(), 100);
+        }
+
+        function closePinModal() {
+            document.getElementById('pinModal').classList.add('hidden');
+        }
+
+        document.getElementById('pinForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const code = document.getElementById('inputPinCode').value.trim().toUpperCase();
+            const stageId = state.selectedStageForPin;
+            const stage = STAGES_CONFIG[stageId];
+            const errEl = document.getElementById('pinErrorMsg');
+
+            if (!stage.pins.includes(code)) {
+                errEl.textContent = "Kode PIN salah! Silakan tanya Kakak Pembina / Dewan.";
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            if (state.pinUsage[stageId].includes(code)) {
+                errEl.textContent = "PIN ini sudah pernah dipakai! Gunakan PIN cadangan lain.";
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            state.pinUsage[stageId].push(code);
+            closePinModal();
+            startQuiz(stageId, 0);
+        });
+
+        function startQuiz(stageId, initialPenalty) {
+            const stage = STAGES_CONFIG[stageId];
+            state.activeStageId = stageId;
+            state.quiz = {
+                isRunning: true,
+                currentIndex: 0,
+                answers: new Array(stage.questions.length).fill(null),
+                secondsElapsed: 0,
+                timerInterval: null,
+                penaltyPoints: initialPenalty,
+                cheatModalOpen: false
+            };
+
+            document.getElementById('quizStageBadge').textContent = stage.name.toUpperCase();
+            updatePenaltyBadge();
+            showView('quizView');
+            renderQuestion();
+            startStopwatch();
+        }
+
+        function updatePenaltyBadge() {
+            const el = document.getElementById('quizPenaltyInfo');
+            if (state.quiz.penaltyPoints > 0) {
+                el.innerHTML = `<i class="fa-solid fa-circle-minus mr-1"></i> Penalti Ganti PIN: -${state.quiz.penaltyPoints} Poin`;
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+
+        // 6. STOPWATCH PENGERJAAN
+        function startStopwatch() {
+            clearInterval(state.quiz.timerInterval);
+            updateTimerUI();
+            state.quiz.timerInterval = setInterval(() => {
+                if (state.quiz.isRunning && !state.quiz.cheatModalOpen) {
+                    state.quiz.secondsElapsed++;
+                    updateTimerUI();
+                }
+            }, 1000);
+        }
+
+        function formatSeconds(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updateTimerUI() {
+            document.getElementById('timerDisplay').textContent = formatSeconds(state.quiz.secondsElapsed);
+        }
+
+        // 7. DETEKSI KECURANGAN (PINDAH TAB / APLIKASI)
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && state.quiz.isRunning && !state.quiz.cheatModalOpen) {
+                triggerCheatDetection();
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            if (state.quiz.isRunning && !state.quiz.cheatModalOpen) {
+                triggerCheatDetection();
+            }
+        });
+
+        function triggerCheatDetection() {
+            state.quiz.cheatModalOpen = true;
+            const stageId = state.activeStageId;
+            const remaining = 3 - state.pinUsage[stageId].length;
+
+            document.getElementById('cheatRemainingPins').textContent = remaining;
+            document.getElementById('inputNewCheatPin').value = '';
+            document.getElementById('cheatPinError').classList.add('hidden');
+
+            if (remaining > 0) {
+                document.getElementById('cheatPinInputBox').classList.remove('hidden');
+                document.getElementById('cheatDisqualifiedBox').classList.add('hidden');
+            } else {
+                document.getElementById('cheatPinInputBox').classList.add('hidden');
+                document.getElementById('cheatDisqualifiedBox').classList.remove('hidden');
+            }
+
+            document.getElementById('cheatModal').classList.remove('hidden');
+        }
+
+        function verifyNewPinAfterCheat() {
+            const stageId = state.activeStageId;
+            const stage = STAGES_CONFIG[stageId];
+            const newCode = document.getElementById('inputNewCheatPin').value.trim().toUpperCase();
+            const errEl = document.getElementById('cheatPinError');
+
+            if (!stage.pins.includes(newCode)) {
+                errEl.textContent = "PIN cadangan salah! Minta PIN baru ke Pembina/Dewan.";
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            if (state.pinUsage[stageId].includes(newCode)) {
+                errEl.textContent = "PIN ini sudah terpakai! Masukkan PIN berbeda.";
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            state.pinUsage[stageId].push(newCode);
+            const newPenalty = state.quiz.penaltyPoints + 10;
+            document.getElementById('cheatModal').classList.add('hidden');
+            showToast("Ujian diulang dari nomor 1 (-10 Poin penalti).");
+            startQuiz(stageId, newPenalty);
+        }
+
+        function abortQuizToDashboard() {
+            state.quiz.isRunning = false;
+            clearInterval(state.quiz.timerInterval);
+            document.getElementById('cheatModal').classList.add('hidden');
+            showView('dashboardView');
+            renderStages();
+        }
+
+        // 8. RENDER SOAL 1 PER HALAMAN & NAVIGASI SOAL
+        function renderQuestion() {
+            const stage = STAGES_CONFIG[state.activeStageId];
+            const idx = state.quiz.currentIndex;
+            const total = stage.questions.length;
+            const currentQ = stage.questions[idx];
+
+            document.getElementById('questionCounter').textContent = `Soal ${idx + 1} dari ${total}`;
+            const answeredCount = state.quiz.answers.filter(a => a !== null).length;
+            document.getElementById('answeredCounter').textContent = `${answeredCount} Terjawab`;
+            document.getElementById('progressBar').style.width = `${((idx + 1) / total) * 100}%`;
+
+            document.getElementById('questionText').textContent = `${idx + 1}. ${currentQ.q}`;
+
+            const letters = ['A', 'B', 'C', 'D'];
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            currentQ.options.forEach((opt, optIdx) => {
+                const isSelected = state.quiz.answers[idx] === optIdx;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectAnswer(optIdx);
+                btn.className = isSelected
+                    ? "option-btn w-full text-left p-4 rounded-2xl border-2 border-red-700 bg-red-50/90 text-red-950 font-bold flex items-center space-x-3.5 shadow-md shadow-red-900/10"
+                    : "option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200/80 bg-white/80 hover:border-red-400 hover:bg-red-50/30 text-slate-700 font-medium flex items-center space-x-3.5";
+
+                btn.innerHTML = `
+                    <span class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 transition ${isSelected ? 'scout-gradient text-amber-300 shadow-sm' : 'bg-slate-100 text-slate-600'}">
+                        ${letters[optIdx]}
+                    </span>
+                    <span class="text-sm sm:text-base">${opt}</span>
+                `;
+                container.appendChild(btn);
+            });
+
+            document.getElementById('btnPrev').disabled = idx === 0;
+            if (idx === total - 1) {
+                document.getElementById('btnNext').classList.add('hidden');
+                document.getElementById('btnSubmit').classList.remove('hidden');
+            } else {
+                document.getElementById('btnNext').classList.remove('hidden');
+                document.getElementById('btnSubmit').classList.add('hidden');
+            }
+        }
+
+        function selectAnswer(optIdx) {
+            state.quiz.answers[state.quiz.currentIndex] = optIdx;
+            renderQuestion();
+        }
+
+        function prevQuestion() {
+            if (state.quiz.currentIndex > 0) {
+                state.quiz.currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            const total = STAGES_CONFIG[state.activeStageId].questions.length;
+            if (state.quiz.currentIndex < total - 1) {
+                state.quiz.currentIndex++;
+                renderQuestion();
+            }
+        }
+
+        // 9. SUBMIT & PERHITUNGAN NILAI / WAKTU
+        function openSubmitConfirmModal() {
+            const total = STAGES_CONFIG[state.activeStageId].questions.length;
+            const answered = state.quiz.answers.filter(a => a !== null).length;
+            const unanswered = total - answered;
+
+            document.getElementById('submitSummaryText').textContent = unanswered > 0
+                ? `Kamu baru menjawab ${answered} dari ${total} soal (${unanswered} soal masih kosong). Yakin ingin mengumpulkan sekarang?`
+                : `Semua ${total} soal sudah terjawab! Waktu akan berhenti saat kamu menekan tombol Submit.`;
+
+            document.getElementById('submitConfirmModal').classList.remove('hidden');
+        }
+
+        function closeSubmitConfirmModal() {
+            document.getElementById('submitConfirmModal').classList.add('hidden');
+        }
+
+        function finishQuiz() {
+            closeSubmitConfirmModal();
+            state.quiz.isRunning = false;
+            clearInterval(state.quiz.timerInterval);
+
+            const stageId = state.activeStageId;
+            const stage = STAGES_CONFIG[stageId];
+            let correctCount = 0;
+
+            stage.questions.forEach((q, i) => {
+                if (state.quiz.answers[i] === q.answer) {
+                    correctCount++;
+                }
+            });
+
+            const rawScore = Math.round((correctCount / stage.questions.length) * 100);
+            const finalScore = Math.max(0, rawScore - state.quiz.penaltyPoints);
+            const timeFormatted = formatSeconds(state.quiz.secondsElapsed);
+
+            state.completedStages[stageId] = {
+                stageId,
+                stageName: stage.name,
+                score: finalScore,
+                rawScore,
+                penalty: state.quiz.penaltyPoints,
+                timeFormatted,
+                correctCount,
+                totalQuestions: stage.questions.length,
+                date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+            };
+
+            displayResultScreen(stageId);
+        }
+
+        function displayResultScreen(stageId) {
+            state.activeStageId = stageId;
+            const res = state.completedStages[stageId];
+
+            document.getElementById('resStageName').textContent = `${res.stageName} • LCTP PRASADAPA`;
+            document.getElementById('officialReportScore').textContent = `${res.score} / ${res.timeFormatted}`;
+            document.getElementById('resNama').textContent = state.user.nama;
+            document.getElementById('resRegu').textContent = state.user.regu;
+
+            const penNote = document.getElementById('resPenaltyNote');
+            if (res.penalty > 0) {
+                penNote.textContent = `(Nilai Murni: ${res.rawScore} | Penalti Ganti PIN: -${res.penalty} poin)`;
+            } else {
+                penNote.textContent = `(Benar ${res.correctCount} dari ${res.totalQuestions} soal • Tanpa Pelanggaran)`;
+            }
+
+            showView('resultView');
+        }
+
+        function viewCompletedResult(stageId) {
+            displayResultScreen(stageId);
+        }
+
+        function backToDashboard() {
+            showView('dashboardView');
+            renderStages();
+        }
+
+        // 10. MENU GARIS TIGA & GAME ARCADE
+        function toggleDrawerMenu() {
+            const sidebar = document.getElementById('drawerSidebar');
+            const backdrop = document.getElementById('drawerBackdrop');
+            const isClosed = sidebar.classList.contains('translate-x-full');
+
+            if (isClosed) {
+                backdrop.classList.remove('hidden');
+                sidebar.classList.remove('translate-x-full');
+            } else {
+                sidebar.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function openFeatureModal(modalId) {
+            if (state.quiz.isRunning) {
+                showToast("Terkunci saat ujian berlangsung! Selesaikan ujian dulu.");
+                return;
+            }
+            const sidebar = document.getElementById('drawerSidebar');
+            if (!sidebar.classList.contains('translate-x-full')) {
+                toggleDrawerMenu();
+            }
+
+            // Jika targetnya adalah salah satu dari 3 Game Full-Page
+            if (['arcadeFullView', 'pioneringFullView', 'signal3dFullView'].includes(modalId)) {
+                stopArcadeGame();
+                stopPionering3D();
+                stopSignal3D();
+                showView(modalId);
+
+                if (modalId === 'pioneringFullView') {
+                    setTimeout(() => initPionering3D(), 60);
+                } else if (modalId === 'signal3dFullView') {
+                    setTimeout(() => initSignal3D(), 60);
+                }
+                return;
+            }
+
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeFeatureModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function closeFullPageGame(viewId) {
+            if (viewId === 'arcadeFullView') stopArcadeGame();
+            if (viewId === 'pioneringFullView') stopPionering3D();
+            if (viewId === 'signal3dFullView') stopSignal3D();
+
+            if (state.user) {
+                showView('dashboardView');
+                renderStages();
+            } else {
+                showView('loginView');
+            }
+        }
+
+        // GAME ARCADE: TANGKAP TUNAS KELAPA
+        let arcade = {
+            animId: null,
+            running: false,
+            score: 0,
+            lives: 3,
+            basketX: 0.5,
+            moveDir: 0,
+            items: [],
+            spawnTimer: 0
+        };
+
+        function startArcadeGame() {
+            const canvas = document.getElementById('arcadeCanvas');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width || 360;
+            canvas.height = rect.height || 288;
+
+            arcade.running = true;
+            arcade.score = 0;
+            arcade.lives = 3;
+            arcade.basketX = 0.5;
+            arcade.items = [];
+            arcade.spawnTimer = 0;
+
+            document.getElementById('arcadeScore').textContent = '0';
+            document.getElementById('arcadeLives').textContent = '❤️❤️❤️';
+            document.getElementById('gameOverlay').classList.add('hidden');
+
+            const movePointer = (clientX) => {
+                if (!arcade.running) return;
+                const r = canvas.getBoundingClientRect();
+                const relX = (clientX - r.left) / r.width;
+                arcade.basketX = Math.max(0.1, Math.min(0.9, relX));
+            };
+            canvas.onpointermove = (e) => movePointer(e.clientX);
+            canvas.onpointerdown = (e) => movePointer(e.clientX);
+
+            if (arcade.animId) cancelAnimationFrame(arcade.animId);
+            loopArcadeGame();
+        }
+
+        function stopArcadeGame() {
+            arcade.running = false;
+            if (arcade.animId) cancelAnimationFrame(arcade.animId);
+        }
+
+        function moveBasketDir(dir) {
+            arcade.moveDir = dir;
+        }
+
+        function loopArcadeGame() {
+            if (!arcade.running) return;
+            const canvas = document.getElementById('arcadeCanvas');
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width;
+            const H = canvas.height;
+
+            ctx.clearRect(0, 0, W, H);
+
+            if (arcade.moveDir !== 0) {
+                arcade.basketX = Math.max(0.1, Math.min(0.9, arcade.basketX + arcade.moveDir * 0.025));
+            }
+
+            arcade.spawnTimer++;
+            const spawnRate = Math.max(24, 48 - Math.floor(arcade.score / 40));
+            if (arcade.spawnTimer >= spawnRate) {
+                arcade.spawnTimer = 0;
+                const rand = Math.random();
+                let type = 'tunas';
+                if (rand > 0.78) type = 'bomb';
+                else if (rand > 0.60) type = 'kompas';
+
+                arcade.items.push({
+                    x: 0.1 + Math.random() * 0.8,
+                    y: -20,
+                    speed: 2.3 + Math.min(3.5, arcade.score / 90) + Math.random() * 1.2,
+                    type
+                });
+            }
+
+            const basketW = 76;
+            const basketH = 22;
+            const bx = arcade.basketX * W - basketW / 2;
+            const by = H - 36;
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.roundRect(bx, by, basketW, basketH, 10);
+            ctx.fill();
+            ctx.strokeStyle = '#fef3c7';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#451a03';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('PRASADAPA', bx + basketW / 2, by + 15);
+
+            for (let i = arcade.items.length - 1; i >= 0; i--) {
+                const it = arcade.items[i];
+                it.y += it.speed;
+                const ix = it.x * W;
+
+                ctx.font = '26px sans-serif';
+                ctx.textAlign = 'center';
+                const emoji = it.type === 'tunas' ? '🥥' : (it.type === 'kompas' ? '🧭' : '💣');
+                ctx.fillText(emoji, ix, it.y);
+
+                if (it.y >= by - 8 && it.y <= by + basketH + 8 && Math.abs(ix - (bx + basketW / 2)) < basketW * 0.62) {
+                    if (it.type === 'bomb') {
+                        arcade.lives--;
+                        document.getElementById('arcadeLives').textContent = '❤️'.repeat(Math.max(0, arcade.lives)) || '💔';
+                        if (arcade.lives <= 0) {
+                            endArcadeGame();
+                            return;
+                        }
+                    } else {
+                        arcade.score += (it.type === 'kompas' ? 25 : 10);
+                        document.getElementById('arcadeScore').textContent = arcade.score;
+                    }
+                    arcade.items.splice(i, 1);
+                    continue;
+                }
+
+                if (it.y > H + 30) {
+                    arcade.items.splice(i, 1);
+                }
+            }
+
+            arcade.animId = requestAnimationFrame(loopArcadeGame);
+        }
+
+        function endArcadeGame() {
+            arcade.running = false;
+            document.getElementById('gameOverlayTitle').textContent = `PERMAINAN SELESAI!`;
+            document.getElementById('gameOverlayDesc').innerHTML = `Skor akhir kamu: <strong class="text-amber-300 text-base">${arcade.score} Poin</strong>. Mau coba pecahkan rekor lagi?`;
+            document.getElementById('gameOverlay').classList.remove('hidden');
+        }
+
+        // ==========================================
+        // 11. GAME 3D REALISTIS: RAKIT PIONERING (THREE.JS)
+        // ==========================================
+        let p3d = {
+            scene: null,
+            camera: null,
+            renderer: null,
+            animId: null,
+            group: null,
+            customGroup: null,
+            customPoles: [],
+            selectedCustomIdx: -1,
+            blueprint: 'menara',
+            step: 0,
+            camAngleY: 0.6,
+            camAngleX: 0.35,
+            camDist: 11.5,
+            isDragging: false,
+            prevMouse: { x: 0, y: 0 }
+        };
+
+        const BLUEPRINTS = {
+            menara: [
+                { name: "3 Tongkat Kaki Utama & Simpul Kaki Tiga Puncak (Tripod)", knot: "Ikatan Kaki Tiga (Tripod Lashing)" },
+                { name: "Palang Segitiga Bawah + Ikatan Palang Pengunci", knot: "Ikatan Palang (Square Lashing)" },
+                { name: "Palang Segitiga Tengah + Ikatan Silang Penguat", knot: "Ikatan Silang (Diagonal Lashing)" },
+                { name: "Rangka & Lantai Dek Pijakan Bambu Atas", knot: "Ikatan Canggah & Palang" },
+                { name: "Pagar Pengaman Keliling Menara Pandang", knot: "Simpul Pangkal & Ikatan Palang" },
+                { name: "Tiang Bendera Puncak & Bendera Merah Putih", knot: "Selesai! Menara Kaki Tiga Kokoh" }
+            ],
+            jembatan: [
+                { name: "2 Kuda-Kuda Penyangga Kiri & Kanan (Kaki Tiga)", knot: "Ikatan Kaki Tiga & Silang" },
+                { name: "2 Gelagar Bambu Utama Pembentang Jembatan", knot: "Ikatan Palang Utama" },
+                { name: "Susunan Lantai Pijakan Bambu Melintang", knot: "Ikatan Jangkar & Palang" },
+                { name: "Tiang Pegangan Tangan (Handrail) Kiri-Kanan", knot: "Ikatan Palang Tegak" },
+                { name: "Tali Tambang Pengaman Samping Jembatan", knot: "Simpul Pangkal & Tiang" }
+            ]
+        };
+
+        function createBambooTexture() {
+            const c = document.createElement('canvas');
+            c.width = 128; c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#c89d54';
+            ctx.fillRect(0, 0, 128, 256);
+            for (let i = 0; i < 60; i++) {
+                ctx.fillStyle = i % 2 === 0 ? 'rgba(139, 90, 25, 0.16)' : 'rgba(255, 235, 180, 0.14)';
+                ctx.fillRect(Math.random() * 128, 0, 2, 256);
+            }
+            [64, 192].forEach(y => {
+                ctx.fillStyle = '#6b4212';
+                ctx.fillRect(0, y - 3, 128, 6);
+                ctx.fillStyle = '#e6c27a';
+                ctx.fillRect(0, y + 3, 128, 2);
+            });
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            return tex;
+        }
+
+        function initPionering3D() {
+            if (typeof THREE === 'undefined') {
+                showToast("Sedang memuat engine 3D, pastikan koneksi internet aktif.");
+                return;
+            }
+            const canvas = document.getElementById('pioneringCanvas');
+            const rect = canvas.getBoundingClientRect();
+            const W = rect.width || 640;
+            const H = rect.height || 380;
+
+            if (!p3d.renderer) {
+                p3d.scene = new THREE.Scene();
+                p3d.scene.fog = new THREE.FogExp2(0x1e293b, 0.032);
+
+                p3d.camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 100);
+                p3d.renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+                p3d.renderer.setSize(W, H);
+                p3d.renderer.shadowMap.enabled = true;
+                p3d.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+                const hemiLight = new THREE.HemisphereLight(0xfffbeb, 0x14532d, 0.9);
+                p3d.scene.add(hemiLight);
+
+                const dirLight = new THREE.DirectionalLight(0xffedd5, 1.15);
+                dirLight.position.set(8, 15, 10);
+                dirLight.castShadow = true;
+                dirLight.shadow.mapSize.width = 1024;
+                dirLight.shadow.mapSize.height = 1024;
+                p3d.scene.add(dirLight);
+
+                const groundGeo = new THREE.CircleGeometry(15, 48);
+                const groundMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.9 });
+                const ground = new THREE.Mesh(groundGeo, groundMat);
+                ground.rotation.x = -Math.PI / 2;
+                ground.receiveShadow = true;
+                p3d.scene.add(ground);
+
+                const gridHelper = new THREE.PolarGridHelper(13, 12, 6, 32, 0x22c55e, 0x15803d);
+                gridHelper.position.y = 0.01;
+                p3d.scene.add(gridHelper);
+
+                p3d.group = new THREE.Group();
+                p3d.customGroup = new THREE.Group();
+                p3d.scene.add(p3d.group);
+                p3d.scene.add(p3d.customGroup);
+
+                canvas.addEventListener('pointerdown', (e) => {
+                    p3d.isDragging = true;
+                    p3d.prevMouse = { x: e.clientX, y: e.clientY };
+                });
+                window.addEventListener('pointerup', () => p3d.isDragging = false);
+                canvas.addEventListener('pointermove', (e) => {
+                    if (!p3d.isDragging) return;
+                    const dx = e.clientX - p3d.prevMouse.x;
+                    const dy = e.clientY - p3d.prevMouse.y;
+                    p3d.camAngleY -= dx * 0.012;
+                    p3d.camAngleX = Math.max(0.1, Math.min(1.2, p3d.camAngleX + dy * 0.01));
+                    p3d.prevMouse = { x: e.clientX, y: e.clientY };
+                });
+            } else {
+                p3d.renderer.setSize(W, H);
+                p3d.camera.aspect = W / H;
+                p3d.camera.updateProjectionMatrix();
+            }
+
+            selectPioneringBlueprint(p3d.blueprint);
+            if (!p3d.animId) animatePionering3D();
+        }
+
+        function stopPionering3D() {
+            if (p3d.animId) {
+                cancelAnimationFrame(p3d.animId);
+                p3d.animId = null;
+            }
+        }
+
+        function selectPioneringBlueprint(type) {
+            p3d.blueprint = type;
+            p3d.step = 0;
+
+            ['menara', 'jembatan', 'bebas'].forEach(m => {
+                const btnId = m === 'menara' ? 'btnModelMenara' : (m === 'jembatan' ? 'btnModelJembatan' : 'btnModelBebas');
+                const btn = document.getElementById(btnId);
+                if (btn) {
+                    btn.className = type === m
+                        ? "px-3.5 py-2 rounded-xl font-extrabold bg-amber-500 text-amber-950 transition"
+                        : "px-3.5 py-2 rounded-xl font-extrabold bg-slate-700 text-slate-200 hover:bg-slate-600 transition";
+                }
+            });
+
+            if (type === 'bebas') {
+                p3d.group.visible = false;
+                p3d.customGroup.visible = true;
+                document.getElementById('pioneringStepBox').classList.add('hidden');
+                document.getElementById('blueprintControls').classList.add('hidden');
+                document.getElementById('sandboxControls').classList.remove('hidden');
+                document.getElementById('pioneringInstructionText').innerHTML = `🛠️ <strong>Mode Rakit Bebas:</strong> Tambahkan tongkat lalu geser posisi & kemiringannya sesukamu!`;
+                if (p3d.customPoles.length === 0) addCustomPole('tegak');
+            } else {
+                p3d.group.visible = true;
+                p3d.customGroup.visible = false;
+                document.getElementById('pioneringStepBox').classList.remove('hidden');
+                document.getElementById('blueprintControls').classList.remove('hidden');
+                document.getElementById('sandboxControls').classList.add('hidden');
+                rebuildPioneringMeshes();
+            }
+        }
+
+        function resetPionering3D() {
+            p3d.step = 0;
+            rebuildPioneringMeshes();
+        }
+
+        function buildNextPioneringStep() {
+            const maxSteps = BLUEPRINTS[p3d.blueprint].length;
+            if (p3d.step < maxSteps) {
+                p3d.step++;
+                rebuildPioneringMeshes();
+            }
+        }
+
+        function addBambooPole(p1, p2, radius = 0.09, addRopeEnds = true) {
+            const v1 = new THREE.Vector3(...p1);
+            const v2 = new THREE.Vector3(...p2);
+            const dist = v1.distanceTo(v2);
+
+            const bambooTex = createBambooTexture();
+            const mat = new THREE.MeshStandardMaterial({ map: bambooTex, roughness: 0.55, metalness: 0.05 });
+            const geo = new THREE.CylinderGeometry(radius, radius, dist, 14);
+            const mesh = new THREE.Mesh(geo, mat);
+
+            mesh.position.copy(v1).add(v2).multiplyScalar(0.5);
+            mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v2.clone().sub(v1).normalize());
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            p3d.group.add(mesh);
+
+            if (addRopeEnds) {
+                const ropeMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.9 });
+                [0.14, 0.86].forEach(t => {
+                    const ropeGeo = new THREE.TorusGeometry(radius * 1.18, 0.032, 8, 16);
+                    const rope = new THREE.Mesh(ropeGeo, ropeMat);
+                    rope.position.lerpVectors(v1, v2, t);
+                    rope.quaternion.copy(mesh.quaternion);
+                    rope.rotateX(Math.PI / 2);
+                    p3d.group.add(rope);
+                });
+            }
+        }
+
+        function rebuildPioneringMeshes() {
+            if (!p3d.group || p3d.blueprint === 'bebas') return;
+            while (p3d.group.children.length > 0) {
+                p3d.group.remove(p3d.group.children[0]);
+            }
+
+            const bp = BLUEPRINTS[p3d.blueprint];
+            const maxSteps = bp.length;
+            document.getElementById('pioneringStepLabel').textContent = `${p3d.step} / ${maxSteps}`;
+
+            const btn = document.getElementById('btnBuildNextPart');
+            if (p3d.step === 0) {
+                document.getElementById('pioneringInstructionText').textContent = `Siap merakit ${p3d.blueprint === 'menara' ? 'Menara Kaki Tiga' : 'Jembatan Darurat'}. Klik tombol rakit!`;
+                btn.disabled = false;
+                btn.classList.remove('opacity-50');
+            } else if (p3d.step < maxSteps) {
+                const info = bp[p3d.step - 1];
+                document.getElementById('pioneringInstructionText').innerHTML = `<span class="text-emerald-400 font-bold">[${info.knot}]</span> ${info.name}`;
+                btn.disabled = false;
+                btn.classList.remove('opacity-50');
+            } else {
+                document.getElementById('pioneringInstructionText').innerHTML = `🎉 <strong>PIONERING SELESAI!</strong> Putar kamera 360° untuk mengecek kekokohan ikatan.`;
+                btn.disabled = true;
+                btn.classList.add('opacity-50');
+            }
+
+            if (p3d.blueprint === 'menara') {
+                // Koordinat kaki tiga presisi yang menyilang di simpul puncak (y = 4.6) lalu melebar ke atas
+                const base = [
+                    [0, 0, 2.3],
+                    [1.99, 0, -1.15],
+                    [-1.99, 0, -1.15]
+                ];
+                const topTip = [
+                    [0, 5.4, -0.45],
+                    [-0.39, 5.4, 0.22],
+                    [0.39, 5.4, 0.22]
+                ];
+                const getPointAtY = (i, y) => {
+                    const t = y / 5.4;
+                    return [
+                        base[i][0] * (1 - t) + topTip[i][0] * t,
+                        y,
+                        base[i][2] * (1 - t) + topTip[i][2] * t
+                    ];
+                };
+
+                if (p3d.step >= 1) {
+                    for (let i = 0; i < 3; i++) addBambooPole(base[i], topTip[i], 0.095, false);
+                    // Simpul ikatan kaki tiga tepat di titik persilangan (y = 4.55)
+                    const ropeMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.85 });
+                    const apexKnot = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.065, 10, 20), ropeMat);
+                    apexKnot.position.set(0, 4.55, 0);
+                    apexKnot.rotation.x = Math.PI / 2;
+                    p3d.group.add(apexKnot);
+                }
+                if (p3d.step >= 2) {
+                    const ring1 = [0, 1, 2].map(i => getPointAtY(i, 1.3));
+                    addBambooPole(ring1[0], ring1[1], 0.08);
+                    addBambooPole(ring1[1], ring1[2], 0.08);
+                    addBambooPole(ring1[2], ring1[0], 0.08);
+                }
+                if (p3d.step >= 3) {
+                    const ring1 = [0, 1, 2].map(i => getPointAtY(i, 1.3));
+                    const ring2 = [0, 1, 2].map(i => getPointAtY(i, 2.8));
+                    addBambooPole(ring2[0], ring2[1], 0.08);
+                    addBambooPole(ring2[1], ring2[2], 0.08);
+                    addBambooPole(ring2[2], ring2[0], 0.08);
+                    // Palang diagonal silang
+                    addBambooPole(ring1[0], ring2[1], 0.065);
+                    addBambooPole(ring1[1], ring2[0], 0.065);
+                    addBambooPole(ring1[1], ring2[2], 0.065);
+                    addBambooPole(ring1[2], ring2[1], 0.065);
+                }
+                if (p3d.step >= 4) {
+                    // Lantai dek pijakan di ketinggian y = 3.5
+                    const dek = [0, 1, 2].map(i => getPointAtY(i, 3.5));
+                    addBambooPole(dek[0], dek[1], 0.08);
+                    addBambooPole(dek[1], dek[2], 0.08);
+                    addBambooPole(dek[2], dek[0], 0.08);
+                    for (let k = 0.2; k <= 0.8; k += 0.2) {
+                        const pA = [dek[0][0]*(1-k) + dek[1][0]*k, 3.56, dek[0][2]*(1-k) + dek[1][2]*k];
+                        const pB = [dek[0][0]*(1-k) + dek[2][0]*k, 3.56, dek[0][2]*(1-k) + dek[2][2]*k];
+                        addBambooPole(pA, pB, 0.055, false);
+                    }
+                }
+                if (p3d.step >= 5) {
+                    // Pagar pengaman di atas dek (y = 4.2)
+                    const rail = [0, 1, 2].map(i => getPointAtY(i, 4.2));
+                    addBambooPole(rail[0], rail[1], 0.065);
+                    addBambooPole(rail[1], rail[2], 0.065);
+                    addBambooPole(rail[2], rail[0], 0.065);
+                }
+                if (p3d.step >= 6) {
+                    addBambooPole([0, 3.5, 0], [0, 6.8, 0], 0.06, false);
+                    const flagTop = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.15, 0.34, 0.04),
+                        new THREE.MeshStandardMaterial({ color: 0xdc2626 })
+                    );
+                    flagTop.position.set(0.58, 6.55, 0);
+                    p3d.group.add(flagTop);
+
+                    const flagBot = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.15, 0.34, 0.04),
+                        new THREE.MeshStandardMaterial({ color: 0xffffff })
+                    );
+                    flagBot.position.set(0.58, 6.21, 0);
+                    p3d.group.add(flagBot);
+                }
+            } else {
+                if (p3d.step >= 1) {
+                    [-2.6, 2.6].forEach(x => {
+                        addBambooPole([x, 0, -1.4], [x, 2.4, 0.8], 0.09);
+                        addBambooPole([x, 0, 1.4], [x, 2.4, -0.8], 0.09);
+                        addBambooPole([x, 1.3, -1.1], [x, 1.3, 1.1], 0.085);
+                    });
+                }
+                if (p3d.step >= 2) {
+                    addBambooPole([-3.4, 1.4, -0.75], [3.4, 1.4, -0.75], 0.1);
+                    addBambooPole([-3.4, 1.4, 0.75], [3.4, 1.4, 0.75], 0.1);
+                }
+                if (p3d.step >= 3) {
+                    for (let x = -3.0; x <= 3.0; x += 0.35) {
+                        addBambooPole([x, 1.5, -0.9], [x, 1.5, 0.9], 0.06, false);
+                    }
+                }
+                if (p3d.step >= 4) {
+                    [-2.6, 0, 2.6].forEach(x => {
+                        addBambooPole([x, 1.4, -0.85], [x, 2.7, -0.85], 0.07);
+                        addBambooPole([x, 1.4, 0.85], [x, 2.7, 0.85], 0.07);
+                    });
+                }
+                if (p3d.step >= 5) {
+                    addBambooPole([-3.0, 2.6, -0.85], [3.0, 2.6, -0.85], 0.065);
+                    addBambooPole([-3.0, 2.6, 0.85], [3.0, 2.6, 0.85], 0.065);
+                }
+            }
+        }
+
+        // FUNGSI MODE RAKIT BEBAS (NGOPREK TONGKAT SENDIRI)
+        function addCustomPole(orientation) {
+            if (!p3d.customGroup) return;
+            const bambooTex = createBambooTexture();
+            const mat = new THREE.MeshStandardMaterial({ map: bambooTex, roughness: 0.5 });
+            const geo = new THREE.CylinderGeometry(0.09, 0.09, 3.6, 14);
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.castShadow = true;
+
+            // Tambahkan ikatan tali di kedua ujung tongkat
+            const ropeMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.9 });
+            [-1.3, 1.3].forEach(offsetY => {
+                const rope = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.03, 8, 16), ropeMat);
+                rope.position.y = offsetY;
+                rope.rotation.x = Math.PI / 2;
+                mesh.add(rope);
+            });
+
+            const idx = p3d.customPoles.length;
+            const offsetX = ((idx % 5) - 2) * 0.6;
+            let posY = 1.8;
+            let rotZ = 0;
+
+            if (orientation === 'palang') {
+                posY = 1.6;
+                rotZ = 90;
+            } else if (orientation === 'miring') {
+                posY = 1.7;
+                rotZ = 25;
+            }
+
+            mesh.position.set(offsetX, posY, 0);
+            mesh.rotation.z = THREE.MathUtils.degToRad(rotZ);
+            p3d.customGroup.add(mesh);
+
+            p3d.customPoles.push({ mesh, x: offsetX, y: posY, z: 0, rotZ });
+            p3d.selectedCustomIdx = p3d.customPoles.length - 1;
+            syncSandboxSliders();
+        }
+
+        function syncSandboxSliders() {
+            const p = p3d.customPoles[p3d.selectedCustomIdx];
+            if (!p) return;
+            document.getElementById('sliderPosX').value = p.x;
+            document.getElementById('sliderPosY').value = p.y;
+            document.getElementById('sliderPosZ').value = p.z;
+            document.getElementById('sliderRotZ').value = p.rotZ;
+
+            document.getElementById('valPosX').textContent = Number(p.x).toFixed(1);
+            document.getElementById('valPosY').textContent = Number(p.y).toFixed(1);
+            document.getElementById('valPosZ').textContent = Number(p.z).toFixed(1);
+            document.getElementById('valRotZ').textContent = `${p.rotZ}°`;
+        }
+
+        function updateSelectedPoleTransform() {
+            const p = p3d.customPoles[p3d.selectedCustomIdx];
+            if (!p) return;
+            p.x = parseFloat(document.getElementById('sliderPosX').value);
+            p.y = parseFloat(document.getElementById('sliderPosY').value);
+            p.z = parseFloat(document.getElementById('sliderPosZ').value);
+            p.rotZ = parseInt(document.getElementById('sliderRotZ').value, 10);
+
+            p.mesh.position.set(p.x, p.y, p.z);
+            p.mesh.rotation.z = THREE.MathUtils.degToRad(p.rotZ);
+            syncSandboxSliders();
+        }
+
+        function deleteSelectedCustomPole() {
+            if (p3d.selectedCustomIdx < 0 || p3d.customPoles.length === 0) return;
+            const removed = p3d.customPoles.splice(p3d.selectedCustomIdx, 1)[0];
+            p3d.customGroup.remove(removed.mesh);
+            p3d.selectedCustomIdx = p3d.customPoles.length - 1;
+            syncSandboxSliders();
+        }
+
+        function clearAllCustomPoles() {
+            p3d.customPoles.forEach(p => p3d.customGroup.remove(p.mesh));
+            p3d.customPoles = [];
+            p3d.selectedCustomIdx = -1;
+        }
+
+        function animatePionering3D() {
+            p3d.animId = requestAnimationFrame(animatePionering3D);
+            if (!p3d.isDragging && p3d.blueprint !== 'bebas') {
+                p3d.camAngleY += 0.004;
+            }
+            const r = p3d.camDist;
+            p3d.camera.position.x = r * Math.sin(p3d.camAngleY) * Math.cos(p3d.camAngleX);
+            p3d.camera.position.y = Math.max(1.2, r * Math.sin(p3d.camAngleX) + 1.5);
+            p3d.camera.position.z = r * Math.cos(p3d.camAngleY) * Math.cos(p3d.camAngleX);
+            p3d.camera.lookAt(0, 2.2, 0);
+
+            p3d.renderer.render(p3d.scene, p3d.camera);
+        }
+
+        // ==========================================
+        // 11B. GAME 3D: SEMAPHORE (2 BENDERA) & PELUIT MORSE 3D
+        // ==========================================
+        let s3d = {
+            scene: null,
+            camera: null,
+            renderer: null,
+            animId: null,
+            mode: 'semaphore',
+            scoutGroup: null,
+            rightArmPivot: null,
+            leftArmPivot: null,
+            whistleGroup: null,
+            targetRightAngle: 0,
+            targetLeftAngle: 0,
+            whistleShake: 0,
+            quizActive: false,
+            quizTargetLetter: '',
+            quizScore: 0,
+            typedMorse: '',
+            audioCtx: null
+        };
+
+        // Sudut lengan Semaphore [KananPemegang (kiri layar), KiriPemegang (kanan layar)] dalam derajat dari bawah (0 = bawah, 45 = serong bawah, 90 = samping, 135 = serong atas, 180 = atas)
+        const SEMAPHORE_ANGLES = {
+            A: [45, 0],   B: [90, 0],   C: [135, 0],  D: [180, 0],
+            E: [0, 135],  F: [0, 90],   G: [0, 45],   H: [90, -45],
+            I: [135, -45],J: [180, 90],  K: [45, 180],  L: [45, 135],
+            M: [45, 90],  N: [45, 45],   O: [90, -135], P: [90, 180],
+            Q: [90, 135], R: [90, 90],   S: [90, 45],   T: [135, 180],
+            U: [135, 135],V: [180, 45],  W: [-90, 135], X: [-45, 135],
+            Y: [135, 90], Z: [-45, 90]
+        };
+
+        const MORSE_CODE = {
+            A: '.-',   B: '-...', C: '-.-.', D: '-..',  E: '.',    F: '..-.',
+            G: '--.',  H: '....', I: '..',   J: '.---', K: '-.-',  L: '.-..',
+            M: '--',   N: '-.',   O: '---',  P: '.--.', Q: '--.-', R: '.-.',
+            S: '...',  T: '-',    U: '..-',  V: '...-', W: '.--',  X: '-..-',
+            Y: '-.--', Z: '--..'
+        };
+
+        function createSemaphoreFlagMesh() {
+            const flagGroup = new THREE.Group();
+            // Tongkat kayu bendera
+            const stick = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.03, 0.03, 1.35, 10),
+                new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.5 })
+            );
+            stick.position.y = -0.65;
+            flagGroup.add(stick);
+
+            // Kain bendera merah-kuning diagonal (45x45 cm skala 3D)
+            const c = document.createElement('canvas');
+            c.width = 128; c.height = 128;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(128, 0); ctx.lineTo(0, 128); ctx.fill();
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath(); ctx.moveTo(128, 0); ctx.lineTo(128, 128); ctx.lineTo(0, 128); ctx.fill();
+            const tex = new THREE.CanvasTexture(c);
+
+            const cloth = new THREE.Mesh(
+                new THREE.BoxGeometry(0.68, 0.68, 0.02),
+                new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 })
+            );
+            cloth.position.set(0.35, -0.96, 0);
+            flagGroup.add(cloth);
+            return flagGroup;
+        }
+
+        function initSignal3D() {
+            if (typeof THREE === 'undefined') return;
+            const canvas = document.getElementById('signal3dCanvas');
+            const rect = canvas.getBoundingClientRect();
+            const W = rect.width || 640;
+            const H = rect.height || 340;
+
+            if (!s3d.renderer) {
+                s3d.scene = new THREE.Scene();
+                s3d.camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 100);
+                s3d.camera.position.set(0, 1.6, 5.4);
+                s3d.camera.lookAt(0, 1.2, 0);
+
+                s3d.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+                s3d.renderer.setSize(W, H);
+
+                const hemi = new THREE.HemisphereLight(0xffffff, 0x334155, 1.1);
+                s3d.scene.add(hemi);
+                const dir = new THREE.DirectionalLight(0xffedd5, 1.2);
+                dir.position.set(4, 8, 6);
+                s3d.scene.add(dir);
+
+                // 1. MODEL 3D PRAMUKA PEMEGANG 2 BENDERA SEMAPHORE
+                s3d.scoutGroup = new THREE.Group();
+                const uniformMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.7 }); // Cokelat Pramuka
+                const skinMat = new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.6 });
+                const redMat = new THREE.MeshStandardMaterial({ color: 0xdc2626 });
+                const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+
+                // Badan & Kaki
+                const torso = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.05, 0.4), uniformMat);
+                torso.position.y = 1.25;
+                s3d.scoutGroup.add(torso);
+
+                const legs = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.8, 0.36), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
+                legs.position.y = 0.4;
+                s3d.scoutGroup.add(legs);
+
+                // Setangan Leher Merah Putih
+                const scarf = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.48, 4), redMat);
+                scarf.position.set(0, 1.56, 0.22);
+                scarf.rotation.x = Math.PI;
+                s3d.scoutGroup.add(scarf);
+
+                // Kepala & Baret Pramuka
+                const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), skinMat);
+                head.position.y = 2.08;
+                s3d.scoutGroup.add(head);
+
+                const beret = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.28, 0.14, 16), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
+                beret.position.set(0.04, 2.31, 0);
+                beret.rotation.z = -0.15;
+                s3d.scoutGroup.add(beret);
+
+                // Lengan Kanan (Sisi Kiri Layar) + Bendera 1
+                s3d.rightArmPivot = new THREE.Group();
+                s3d.rightArmPivot.position.set(-0.46, 1.68, 0.1);
+                const rArm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.65, 10), uniformMat);
+                rArm.position.y = -0.32;
+                s3d.rightArmPivot.add(rArm);
+                const rFlag = createSemaphoreFlagMesh();
+                rFlag.position.y = -0.62;
+                s3d.rightArmPivot.add(rFlag);
+                s3d.scoutGroup.add(s3d.rightArmPivot);
+
+                // Lengan Kiri (Sisi Kanan Layar) + Bendera 2
+                s3d.leftArmPivot = new THREE.Group();
+                s3d.leftArmPivot.position.set(0.46, 1.68, 0.1);
+                const lArm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.65, 10), uniformMat);
+                lArm.position.y = -0.32;
+                s3d.leftArmPivot.add(lArm);
+                const lFlag = createSemaphoreFlagMesh();
+                lFlag.position.y = -0.62;
+                s3d.leftArmPivot.add(lFlag);
+                s3d.scoutGroup.add(s3d.leftArmPivot);
+
+                s3d.scene.add(s3d.scoutGroup);
+
+                // 2. MODEL 3D PELUIT PRAMUKA METALIK (UNTUK MORSE)
+                s3d.whistleGroup = new THREE.Group();
+                const metalMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.2 });
+                const goldTrim = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.8, roughness: 0.25 });
+
+                // Tabung utama peluit
+                const bodyCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.65, 24), metalMat);
+                bodyCyl.rotation.z = Math.PI / 2;
+                s3d.whistleGroup.add(bodyCyl);
+
+                // Corong tiup peluit
+                const mouthPiece = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.32, 0.56), metalMat);
+                mouthPiece.position.set(0.55, 0.22, 0);
+                s3d.whistleGroup.add(mouthPiece);
+
+                // Ring tali kur emas
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 10, 20), goldTrim);
+                ring.position.set(-0.55, 0.15, 0);
+                s3d.whistleGroup.add(ring);
+
+                s3d.whistleGroup.position.set(0, 1.3, 1.2);
+                s3d.whistleGroup.rotation.y = 0.35;
+                s3d.whistleGroup.visible = false;
+                s3d.scene.add(s3d.whistleGroup);
+
+                renderSignalLetterButtons();
+            } else {
+                s3d.renderer.setSize(W, H);
+                s3d.camera.aspect = W / H;
+                s3d.camera.updateProjectionMatrix();
+            }
+
+            switchSignalMode(s3d.mode);
+            if (!s3d.animId) animateSignal3D();
+        }
+
+        function stopSignal3D() {
+            if (s3d.animId) {
+                cancelAnimationFrame(s3d.animId);
+                s3d.animId = null;
+            }
+        }
+
+        function renderSignalLetterButtons() {
+            const letters = Object.keys(SEMAPHORE_ANGLES);
+            const semGrid = document.getElementById('semaphoreLetterGrid');
+            const morGrid = document.getElementById('morseLetterGrid');
+            semGrid.innerHTML = '';
+            morGrid.innerHTML = '';
+
+            letters.forEach(char => {
+                const btn1 = document.createElement('button');
+                btn1.textContent = char;
+                btn1.className = "py-2 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-amber-950 font-mono-code font-extrabold text-xs transition";
+                btn1.onclick = () => handleSemaphoreLetterClick(char);
+                semGrid.appendChild(btn1);
+
+                const btn2 = document.createElement('button');
+                btn2.textContent = char;
+                btn2.className = "py-2 rounded-lg bg-slate-800 hover:bg-sky-400 hover:text-sky-950 font-mono-code font-extrabold text-xs transition";
+                btn2.onclick = () => handleMorseGuessClick(char);
+                morGrid.appendChild(btn2);
+            });
+        }
+
+        function switchSignalMode(mode) {
+            s3d.mode = mode;
+            s3d.quizActive = false;
+            document.getElementById('signalQuizBanner').classList.add('hidden');
+
+            document.getElementById('btnTabSemaphore').className = mode === 'semaphore'
+                ? "px-4 py-2 rounded-xl font-extrabold bg-amber-500 text-amber-950 transition"
+                : "px-4 py-2 rounded-xl font-extrabold bg-slate-700 text-slate-200 hover:bg-slate-600 transition";
+            document.getElementById('btnTabMorse').className = mode === 'morse'
+                ? "px-4 py-2 rounded-xl font-extrabold bg-amber-500 text-amber-950 transition"
+                : "px-4 py-2 rounded-xl font-extrabold bg-slate-700 text-slate-200 hover:bg-slate-600 transition";
+
+            if (mode === 'semaphore') {
+                if (s3d.scoutGroup) s3d.scoutGroup.visible = true;
+                if (s3d.whistleGroup) s3d.whistleGroup.visible = false;
+                document.getElementById('semaphoreControls').classList.remove('hidden');
+                document.getElementById('morseControls').classList.add('hidden');
+                setSemaphorePose('A', false);
+            } else {
+                if (s3d.scoutGroup) s3d.scoutGroup.visible = false;
+                if (s3d.whistleGroup) s3d.whistleGroup.visible = true;
+                document.getElementById('semaphoreControls').classList.add('hidden');
+                document.getElementById('morseControls').classList.remove('hidden');
+                document.getElementById('morseQuizAnswerBox').classList.add('hidden');
+                document.getElementById('signalStatusTitle').textContent = "Mode Peluit Morse 3D";
+                document.getElementById('signalStatusSub').textContent = "Tekan Tiup Pendek (•) atau Tiup Panjang (—) untuk membunyikan peluit 3D!";
+            }
+        }
+
+        function setSemaphorePose(letter, hideLabel = false) {
+            const angles = SEMAPHORE_ANGLES[letter] || [0, 0];
+            s3d.targetRightAngle = THREE.MathUtils.degToRad(-angles[0]);
+            s3d.targetLeftAngle = THREE.MathUtils.degToRad(angles[1]);
+            document.getElementById('signalStatusTitle').textContent = hideLabel ? "Huruf Aktif: ??? (Tebak!)" : `Huruf Aktif: ${letter}`;
+            if (!hideLabel) {
+                document.getElementById('signalStatusSub').textContent = `Posisi 2 Bendera Semaphore untuk huruf "${letter}".`;
+            }
+        }
+
+        function handleSemaphoreLetterClick(char) {
+            if (s3d.quizActive) {
+                if (char === s3d.quizTargetLetter) {
+                    s3d.quizScore += 10;
+                    document.getElementById('signalQuizScore').textContent = s3d.quizScore;
+                    showToast(`Benar! Itu huruf ${char} (+10 Poin)`);
+                    startSignalQuiz('semaphore');
+                } else {
+                    showToast(`Kurang tepat! Coba perhatikan sudut kedua bendera.`);
+                }
+                return;
+            }
+            setSemaphorePose(char, false);
+        }
+
+        function startSignalQuiz(mode) {
+            const letters = Object.keys(SEMAPHORE_ANGLES);
+            const randomChar = letters[Math.floor(Math.random() * letters.length)];
+            s3d.quizActive = true;
+            s3d.quizTargetLetter = randomChar;
+            document.getElementById('signalQuizBanner').classList.remove('hidden');
+
+            if (mode === 'semaphore') {
+                setSemaphorePose(randomChar, true);
+                document.getElementById('signalStatusSub').textContent = "Klik tombol huruf A-Z yang sesuai dengan gerakan 2 bendera 3D!";
+            } else {
+                document.getElementById('morseQuizAnswerBox').classList.remove('hidden');
+                const code = MORSE_CODE[randomChar];
+                document.getElementById('signalStatusTitle').textContent = `Dengarkan Sandi: ${code}`;
+                document.getElementById('signalStatusSub').textContent = "Peluit 3D sedang meniupkan sandi Morse. Tebak hurufnya!";
+                playMorseSequence(code);
+            }
+        }
+
+        function handleMorseGuessClick(char) {
+            if (!s3d.quizActive) return;
+            if (char === s3d.quizTargetLetter) {
+                s3d.quizScore += 10;
+                document.getElementById('signalQuizScore').textContent = s3d.quizScore;
+                showToast(`Tepat Sekali! Sandi ${MORSE_CODE[char]} adalah huruf ${char} (+10 Poin)`);
+                startSignalQuiz('morse');
+            } else {
+                showToast(`Belum tepat, dengarkan lagi bunyi peluitnya!`);
+                playMorseSequence(MORSE_CODE[s3d.quizTargetLetter]);
+            }
+        }
+
+        function blowMorseWhistle(symbol) {
+            s3d.whistleShake = 14;
+            s3d.typedMorse += symbol;
+            // Cek kecocokan huruf dari sandi morse yang diketik
+            const matchedLetter = Object.keys(MORSE_CODE).find(k => MORSE_CODE[k] === s3d.typedMorse);
+            document.getElementById('morseTypedDisplay').textContent = matchedLetter
+                ? `${s3d.typedMorse}  ➔  Huruf [ ${matchedLetter} ]`
+                : s3d.typedMorse;
+
+            // Bunyi peluit Pramuka sintetis via Web Audio API
+            try {
+                if (!s3d.audioCtx) s3d.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const ctx = s3d.audioCtx;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(2650, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(2850, ctx.currentTime + 0.05);
+
+                const duration = symbol === '.' ? 0.14 : 0.38;
+                gain.gain.setValueAtTime(0.25, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function clearMorseTyped() {
+            s3d.typedMorse = '';
+            document.getElementById('morseTypedDisplay').textContent = '_ (Siap Tiup)';
+        }
+
+        function playMorseSequence(code) {
+            let delay = 150;
+            code.split('').forEach(sym => {
+                setTimeout(() => blowMorseWhistle(sym), delay);
+                delay += sym === '.' ? 300 : 550;
+            });
+        }
+
+        function animateSignal3D() {
+            s3d.animId = requestAnimationFrame(animateSignal3D);
+            if (s3d.rightArmPivot && s3d.leftArmPivot) {
+                s3d.rightArmPivot.rotation.z += (s3d.targetRightAngle - s3d.rightArmPivot.rotation.z) * 0.15;
+                s3d.leftArmPivot.rotation.z += (s3d.targetLeftAngle - s3d.leftArmPivot.rotation.z) * 0.15;
+            }
+            if (s3d.whistleGroup && s3d.whistleGroup.visible) {
+                if (s3d.whistleShake > 0) {
+                    s3d.whistleGroup.rotation.z = Math.sin(s3d.whistleShake * 1.8) * 0.16;
+                    s3d.whistleGroup.scale.setScalar(1.06);
+                    s3d.whistleShake--;
+                } else {
+                    s3d.whistleGroup.rotation.z *= 0.85;
+                    s3d.whistleGroup.scale.setScalar(1.0);
+                    s3d.whistleGroup.rotation.y += 0.008;
+                }
+            }
+            s3d.renderer.render(s3d.scene, s3d.camera);
+        }
+
+        // 12. GENERATOR & DOWNLOAD SERTIFIKAT KEIKUTSERTAAN
+        function downloadCertificate() {
+            downloadCertificateForStage(state.activeStageId);
+        }
+
+        function downloadCertificateForStage(stageId) {
+            const res = state.completedStages[stageId];
+            if (!res || !state.user) return;
+
+            const canvas = document.getElementById('certCanvas');
+            const ctx = canvas.getContext('2d');
+
+            // 1. Background Krem Klasik
+            ctx.fillStyle = '#fffbeb';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 2. Bingkai Ganda Merah Marun Satria Dasa Pusaka & Emas
+            ctx.strokeStyle = '#7f1d1d';
+            ctx.lineWidth = 24;
+            ctx.strokeRect(30, 30, canvas.width - 60, canvas.height - 60);
+
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(52, 52, canvas.width - 104, canvas.height - 104);
+
+            // 3. Ornamen Sudut
+            ctx.fillStyle = '#991b1b';
+            ctx.beginPath();
+            ctx.moveTo(30, 30); ctx.lineTo(150, 30); ctx.lineTo(30, 150); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(canvas.width - 30, 30); ctx.lineTo(canvas.width - 150, 30); ctx.lineTo(canvas.width - 30, 150); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(30, canvas.height - 30); ctx.lineTo(150, canvas.height - 30); ctx.lineTo(30, canvas.height - 150); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(canvas.width - 30, canvas.height - 30); ctx.lineTo(canvas.width - 150, canvas.height - 30); ctx.lineTo(canvas.width - 30, canvas.height - 150); ctx.fill();
+
+            // 4. Header Sertifikat
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#991b1b';
+            ctx.font = 'bold 24px sans-serif';
+            ctx.fillText('SATRIA DASA PUSAKA • GUDEP 01.031-01.032', canvas.width / 2, 135);
+
+            ctx.fillStyle = '#450a0a';
+            ctx.font = '900 56px sans-serif';
+            ctx.fillText('SERTIFIKAT PENGHARGAAN', canvas.width / 2, 205);
+
+            ctx.fillStyle = '#d97706';
+            ctx.font = 'bold 26px sans-serif';
+            ctx.fillText(`LCTP PRASADAPA — TAHAP ${res.stageName.toUpperCase()}`, canvas.width / 2, 250);
+
+            // Garis Pemisah Emas
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(420, 278);
+            ctx.lineTo(980, 278);
+            ctx.stroke();
+
+            // 5. Nama Peserta
+            ctx.fillStyle = '#475569';
+            ctx.font = '500 24px sans-serif';
+            ctx.fillText('Diberikan dengan bangga kepada:', canvas.width / 2, 345);
+
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '800 58px sans-serif';
+            ctx.fillText(state.user.nama.toUpperCase(), canvas.width / 2, 425);
+
+            // Garis Bawah Nama
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(320, 448);
+            ctx.lineTo(1080, 448);
+            ctx.stroke();
+
+            // 6. Regu & Keterangan Capaian
+            ctx.fillStyle = '#991b1b';
+            ctx.font = 'bold 28px sans-serif';
+            ctx.fillText(`Perwakilan: ${state.user.regu}`, canvas.width / 2, 500);
+
+            ctx.fillStyle = '#334155';
+            ctx.font = '500 22px sans-serif';
+            ctx.fillText(`Telah berpartisipasi aktif dan menyelesaikan kompetisi LCTP PRASADAPA`, canvas.width / 2, 560);
+            ctx.fillText(`dengan catatan penilaian resmi (Nilai / Waktu): ${res.score} / ${res.timeFormatted}`, canvas.width / 2, 596);
+
+            // 7. Tanda Tangan Pratama & Pembina
+            ctx.fillStyle = '#1e293b';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.fillText(`Ditetapkan pada: ${res.date}`, canvas.width / 2, 685);
+
+            ctx.textAlign = 'center';
+            ctx.fillText('Pratama Pangkalan,', 380, 760);
+            ctx.fillText('_______________________', 380, 865);
+            ctx.font = '600 18px sans-serif';
+            ctx.fillStyle = '#64748b';
+            ctx.fillText('Panitia Pelaksana LCTP', 380, 895);
+
+            ctx.fillStyle = '#1e293b';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.fillText('Kakak Pembina Pramuka,', 1020, 760);
+            ctx.fillText('_______________________', 1020, 865);
+            ctx.font = '600 18px sans-serif';
+            ctx.fillStyle = '#64748b';
+            ctx.fillText('Gudep 01.031-01.032', 1020, 895);
+
+            // 8. Trigger Unduh File PNG
+            const link = document.createElement('a');
+            const safeName = state.user.nama.replace(/[^a-z0-9]/gi, '_');
+            link.download = `Sertifikat_LCTP_PRASADAPA_${res.stageName.replace(/\s+/g, '_')}_${safeName}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+
+            showToast("Sertifikat berhasil diunduh ke perangkatmu!");
+        }
+
+        // Helper Toast Notifikasi
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastText').textContent = msg;
+            box.classList.remove('hidden');
+            setTimeout(() => box.classList.add('hidden'), 3500);
+        }
+    </script>
+</body>
+</html>
